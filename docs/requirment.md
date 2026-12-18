@@ -1,0 +1,124 @@
+# Sabra Carrom Portal — Requirements
+
+Status: **Final (v1)**. Any change must be made here first, then in `AGENTS.md`, then in code.
+
+## 1. Project overview
+
+A web portal for the Sabaragamuwa University carrom team.
+
+- Shows the team's player rankings (boys and girls separately).
+- Provides two scoreboards for judging matches under ICF rules: Simple (no login, nothing saved) and Detailed (login required, saved per user).
+- Gives the Admins (Captain and Vice-Captain) a portal to manage players and enter weekly ranking match results.
+- Shows general team information on a Home and an About page.
+
+## 2. Users
+
+| Role | Description |
+|---|---|
+| Public Visitor | Anyone, no login |
+| Registered User (Judge) | Signed in with Google and completed the profile |
+| Admin | Captain and Vice-Captain, with `role = admin` set by the system owner |
+
+Player is not a role. A player is a registered user that an Admin has marked active in the team.
+
+## 3. Functional requirements
+
+### FR-1: User and access management
+
+- FR-1.1 Public users can view the home page and the ranking table, use the Simple Scoreboard, and view the About page without login.
+- FR-1.2 Only Admins can access the Admin portal.
+- FR-1.3 Users can register and log in with a Google account. Before using any logged-in feature, they must enter their University Student ID, Name, Gender and Batch.
+- FR-1.4 The Student ID is unique and cannot be edited by the user.
+- FR-1.5 Users can edit their other profile details (Name, Gender, Batch).
+- FR-1.6 Only logged-in users can use the Detailed Scoreboard.
+- FR-1.7 The Admin role is assigned manually by the system owner, never by self-registration.
+
+### FR-2: Player management
+
+- FR-2.1 An Admin can add a player through the Admin portal by selecting a registered user by University Student ID. A player must be a registered user.
+- FR-2.2 An Admin can edit a player.
+- FR-2.3 An Admin can deactivate a player. Deactivated players leave the ranking table, but their past results are kept.
+
+### FR-3: Home page
+
+- FR-3.1 Show the public details of the website.
+- FR-3.2 Provide quick-access buttons to the Ranking page and the Scoreboard page.
+
+### FR-4: Ranking
+
+- FR-4.1 The system maintains separate rankings for boys and girls.
+- FR-4.2 An Admin enters a ranking match result through the Admin portal by choosing two players (by Student ID) of the same gender and entering both scores under ICF scoring. One match adds results for both players.
+- FR-4.3 The Match ID (`RM-0001` format) is generated automatically.
+- FR-4.4 Points are calculated automatically from each result: Win 3, Draw 2, Loss 1.
+- FR-4.5 The system updates the rankings automatically after every result is added, edited or deleted.
+- FR-4.6 Players are ranked by points. Players with equal points are ranked by score difference (points scored minus points conceded). Players equal on both share the same rank.
+- FR-4.7 The ranking table shows Rank, Player Name, Matches (MP), Wins (W), Draws (D), Losses (L), Win %, Score Difference and Points.
+- FR-4.8 Users can switch between four top lists: by points (default), by match count, by wins, and by win %. The win % list includes only players with at least 3 matches.
+- FR-4.9 An Admin can view all past ranking results and edit or delete any of them.
+- FR-4.10 Missed weekly matches are not considered. No penalty or special rule applies.
+- FR-4.11 Public users see the ranking table only. Match history is not public.
+
+### FR-5: Simple Scoreboard (standalone)
+
+- FR-5.1 Show player names, score, timer, match round and pre-match setup.
+- FR-5.2 Allow manual score add and subtract.
+- FR-5.3 Not linked to ranking, and nothing is saved to the database.
+- FR-5.4 The Simple Scoreboard does not record match history.
+- FR-5.5 A match in progress survives a page refresh (stored in the browser only), including a running timer, until the match ends or the user resets it.
+
+### FR-6: Detailed Scoreboard (standalone)
+
+- FR-6.1 Include everything in the Simple Scoreboard.
+- FR-6.2 Record each frame's score in a frame table.
+- FR-6.3 Calculate each player's total score automatically from the frame table.
+- FR-6.4 Save each match under the logged-in user's account with its own Match ID (`SB-0001` format), different from ranking Match IDs.
+- FR-6.5 A user can view only the matches they judged: Match ID, player names, frame scores, totals and winner.
+- FR-6.6 A user can resume an interrupted (in-progress) match.
+- FR-6.7 A user can delete their own saved matches.
+- FR-6.8 Detailed Scoreboard matches do not affect the ranking.
+
+### FR-7: About page
+
+- FR-7.1 Display team details (history, members, achievements, contact).
+- FR-7.2 *(Optional)* An Admin can edit the About content.
+
+## 4. Business rules summary
+
+| Rule | Value |
+|---|---|
+| Win / Draw / Loss points | 3 / 2 / 1 |
+| Rank order | Points (high first), then score difference (high first) |
+| Win % | Wins ÷ Matches × 100 |
+| Win % list minimum | 3 matches |
+| Gender | Boys and girls ranked and matched separately |
+| Missed matches | Ignored |
+| Ranking Match ID | `RM-0001`, generated by the database |
+| Scoreboard Match ID | `SB-0001`, generated by the database |
+| Deleting | Soft delete (recoverable) |
+
+## 5. Non-functional requirements
+
+- **NFR-1 Security:** permissions are enforced in the database (Row Level Security), not only in the UI. No secrets in code.
+- **NFR-2 Privacy:** Student ID is never shown on public pages. A user can see only their own scoreboard matches.
+- **NFR-3 Usability:** responsive layout that works on phones. The scoreboards must be usable on a phone during a match.
+- **NFR-4 Reliability:** the Simple Scoreboard keeps its match through a refresh. The timer stays correct (stored as an end time).
+- **NFR-5 Performance:** the ranking pages load quickly for roughly 20 to 50 players.
+- **NFR-6 Maintainability:** code organized by feature, documented in `AGENTS.md`.
+- **NFR-7 Cost:** run on free tiers (Vercel and Supabase).
+
+## 6. Assumptions
+
+1. Admins sign in with Google like everyone else. Their role comes from the `role` field.
+2. Detailed Scoreboard player names are free text, not linked to team players.
+3. The Simple Scoreboard stores its match in the browser only (same browser and device).
+4. Ranking matches are singles (two players).
+5. ICF rules used for scoring are those attached in `/docs/icf-rules` *(to be added by the project owner, with the exact rulebook version)*.
+
+## 7. Out of scope (version 1)
+
+- Public match history
+- Doubles matches
+- Notifications and email
+- Linking scoreboard matches to the ranking
+- Native mobile app
+- An audit log of edits (planned for later)
