@@ -33,6 +33,44 @@ function isLinkActive(pathname: string, item: NavItem): boolean {
 export function Navbar() {
   const pathname = usePathname();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const isAdminRoute = pathname === "/admin" || pathname.startsWith("/admin/");
+
+  if (isAdminRoute) {
+    return (
+      <header className="w-full bg-gradient-to-b from-brand-blue to-deep-ink">
+        <div className="mx-auto flex h-22 max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-8 lg:px-16">
+          <Link
+            href="/"
+            className="flex shrink-0 items-center gap-3 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-surface focus-visible:ring-offset-2 focus-visible:ring-offset-deep-ink sm:gap-5"
+          >
+            <Image
+              src="/images/sabra-carrom-logo.png"
+              alt="Sabra Carrom Portal logo"
+              width={40}
+              height={40}
+              className="size-10 shrink-0 object-contain"
+              priority
+            />
+            <span className="font-display text-base font-extrabold leading-7 tracking-[0.03em] text-light-surface uppercase whitespace-nowrap sm:text-xl">
+              Sabra Carrom Portal
+            </span>
+          </Link>
+
+          <div className="flex items-center gap-3 sm:gap-4">
+            <span className="hidden rounded-full border border-muted-slate bg-soft-neutral px-3.5 py-2 font-label text-sm font-bold leading-5 tracking-[0.04em] text-deep-ink uppercase whitespace-nowrap sm:inline-flex">
+              Admin Dashboard
+            </span>
+            <Link
+              href="/login"
+              className="inline-flex items-center justify-center rounded-[4px] bg-gradient-to-t from-muted-slate to-soft-neutral px-4.5 py-2.5 font-label text-sm font-bold leading-5 tracking-[0.04em] text-deep-ink uppercase whitespace-nowrap transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-surface focus-visible:ring-offset-2 focus-visible:ring-offset-deep-ink"
+            >
+              Logout
+            </Link>
+          </div>
+        </div>
+      </header>
+    );
+  }
 
   return (
     <header className="w-full bg-gradient-to-b from-brand-blue to-deep-ink">
