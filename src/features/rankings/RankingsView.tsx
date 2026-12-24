@@ -53,9 +53,9 @@ export function RankingsView({ rows, errorMessage = null }: RankingsViewProps) {
 
   return (
     <main className="w-full bg-light-surface text-deep-ink">
-      <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-6 px-4 py-8 sm:px-8 lg:px-16">
-        <header className="flex flex-col gap-2">
-          <h1 className="font-display text-3xl font-normal leading-tight tracking-[0.03em] text-deep-ink uppercase sm:text-[40px] sm:leading-12">
+      <div className="mx-auto flex w-full max-w-7xl flex-col gap-5 px-4 py-7 sm:px-6 lg:px-8">
+        <header className="flex flex-col gap-1.5">
+          <h1 className="font-display text-2xl font-normal leading-tight tracking-[0.03em] text-deep-ink uppercase sm:text-3xl">
             Official Squad Rankings
           </h1>
         </header>
@@ -78,7 +78,7 @@ export function RankingsView({ rows, errorMessage = null }: RankingsViewProps) {
                 aria-controls="rankings-tabpanel"
                 onClick={() => setGender(tab.id)}
                 className={cn(
-                  "cursor-pointer px-5 py-3 font-label text-sm font-bold leading-5 tracking-[0.04em] uppercase whitespace-nowrap transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-navy focus-visible:ring-inset sm:px-7",
+                  "cursor-pointer px-4 py-2.5 font-label text-xs font-bold leading-5 tracking-[0.04em] uppercase whitespace-nowrap transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-navy focus-visible:ring-inset sm:px-5 sm:text-[13px]",
                   isSelected
                     ? "bg-gradient-to-b from-brand-blue to-deep-ink text-light-surface"
                     : "bg-gradient-to-t from-muted-slate to-soft-neutral text-deep-ink hover:opacity-90"
@@ -97,11 +97,11 @@ export function RankingsView({ rows, errorMessage = null }: RankingsViewProps) {
           aria-labelledby={`tab-${gender}`}
           className="flex flex-col gap-4"
         >
-          <div className="flex flex-col gap-2.5">
-            <p className="font-label text-xs font-bold leading-4 text-deep-ink uppercase">
+          <div className="flex flex-col gap-2">
+            <p className="font-label text-[11px] font-bold leading-4 text-deep-ink uppercase">
               Quick Sort
             </p>
-            <div className="flex flex-wrap gap-3">
+            <div className="flex flex-wrap gap-2.5">
               {SORT_OPTIONS.map((option) => {
                 const isActive = sortKey === option.key;
                 return (
@@ -111,7 +111,7 @@ export function RankingsView({ rows, errorMessage = null }: RankingsViewProps) {
                     aria-pressed={isActive}
                     onClick={() => setSortKey(option.key)}
                     className={cn(
-                      "min-h-11 cursor-pointer rounded-[6px] border border-soft-neutral px-5 py-3 font-label text-sm font-bold leading-5 tracking-[0.04em] uppercase whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-navy focus-visible:ring-offset-2 focus-visible:ring-offset-light-surface",
+                      "min-h-10 cursor-pointer rounded-[6px] border border-soft-neutral px-4 py-2 font-label text-xs font-bold leading-5 tracking-[0.04em] uppercase whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-navy focus-visible:ring-offset-2 focus-visible:ring-offset-light-surface sm:text-[13px]",
                       isActive
                         ? "bg-gradient-to-b from-brand-blue to-deep-ink text-light-surface"
                         : "bg-light-surface text-deep-ink hover:bg-soft-neutral/50"
@@ -157,25 +157,25 @@ export function RankingsView({ rows, errorMessage = null }: RankingsViewProps) {
           ) : (
             /* Semantic ranking table */
             <div className="w-full overflow-x-auto rounded-[4px] border border-soft-neutral bg-background">
-              <table className="w-full min-w-[880px] border-collapse text-left">
+              <table className="w-full min-w-[720px] border-collapse text-left">
                 <thead>
-                  <tr className="h-14">
+                  <tr className="h-11">
                     <SortableHeader
                       label="Rank"
                       align="center"
-                      widthClass="w-[100px]"
+                      widthClass="w-[76px]"
                       isActive={false}
                     />
                     <SortableHeader
                       label="Player Name"
                       align="left"
-                      widthClass="min-w-[240px]"
+                      widthClass="min-w-[200px]"
                       isActive={false}
                     />
                     <SortableHeader
                       label="MP"
                       align="center"
-                      widthClass="w-[100px]"
+                      widthClass="w-[84px]"
                       sortKey="matches"
                       activeSortKey={sortKey}
                       onSort={setSortKey}
@@ -183,7 +183,7 @@ export function RankingsView({ rows, errorMessage = null }: RankingsViewProps) {
                     <SortableHeader
                       label="W"
                       align="center"
-                      widthClass="w-[100px]"
+                      widthClass="w-[84px]"
                       sortKey="wins"
                       activeSortKey={sortKey}
                       onSort={setSortKey}
@@ -191,19 +191,19 @@ export function RankingsView({ rows, errorMessage = null }: RankingsViewProps) {
                     <SortableHeader
                       label="D"
                       align="center"
-                      widthClass="w-[72px]"
+                      widthClass="w-[64px]"
                       isActive={false}
                     />
                     <SortableHeader
                       label="L"
                       align="center"
-                      widthClass="w-[77px]"
+                      widthClass="w-[64px]"
                       isActive={false}
                     />
                     <SortableHeader
                       label="Win %"
                       align="center"
-                      widthClass="w-[125px]"
+                      widthClass="w-[100px]"
                       sortKey="win_pct"
                       activeSortKey={sortKey}
                       onSort={setSortKey}
@@ -211,13 +211,13 @@ export function RankingsView({ rows, errorMessage = null }: RankingsViewProps) {
                     <SortableHeader
                       label="Score Diff"
                       align="center"
-                      widthClass="w-[174px]"
+                      widthClass="w-[110px]"
                       isActive={false}
                     />
                     <SortableHeader
                       label="PTS"
                       align="center"
-                      widthClass="w-[170px]"
+                      widthClass="w-[110px]"
                       sortKey="points"
                       activeSortKey={sortKey}
                       onSort={setSortKey}
@@ -226,7 +226,7 @@ export function RankingsView({ rows, errorMessage = null }: RankingsViewProps) {
                 </thead>
                 <tbody>
                   {visibleRows.map((row) => (
-                    <tr key={row.id} className="h-[72px]">
+                    <tr key={row.id} className="h-12">
                       <td className="border-b border-soft-neutral bg-background px-4 text-center font-label text-sm font-medium leading-5 text-deep-ink tabular-nums">
                         {row.rank}
                       </td>

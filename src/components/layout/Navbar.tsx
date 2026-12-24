@@ -38,31 +38,31 @@ export function Navbar() {
   if (isAdminRoute) {
     return (
       <header className="w-full bg-gradient-to-b from-brand-blue to-deep-ink">
-        <div className="mx-auto flex h-22 max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-8 lg:px-16">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           <Link
             href="/"
-            className="flex shrink-0 items-center gap-3 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-surface focus-visible:ring-offset-2 focus-visible:ring-offset-deep-ink sm:gap-5"
+            className="flex shrink-0 items-center gap-3 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-surface focus-visible:ring-offset-2 focus-visible:ring-offset-deep-ink"
           >
             <Image
               src="/images/sabra-carrom-logo.png"
               alt="Sabra Carrom Portal logo"
-              width={40}
-              height={40}
-              className="size-10 shrink-0 object-contain"
+              width={36}
+              height={36}
+              className="size-9 shrink-0 object-contain"
               priority
             />
-            <span className="font-display text-base font-extrabold leading-7 tracking-[0.03em] text-light-surface uppercase whitespace-nowrap sm:text-xl">
+            <span className="font-display text-base font-extrabold leading-6 tracking-[0.03em] text-light-surface uppercase whitespace-nowrap sm:text-lg">
               Sabra Carrom Portal
             </span>
           </Link>
 
-          <div className="flex items-center gap-3 sm:gap-4">
-            <span className="hidden rounded-full border border-muted-slate bg-soft-neutral px-3.5 py-2 font-label text-sm font-bold leading-5 tracking-[0.04em] text-deep-ink uppercase whitespace-nowrap sm:inline-flex">
+          <div className="flex items-center gap-3">
+            <span className="hidden rounded-full border border-muted-slate bg-soft-neutral px-3 py-1.5 font-label text-xs font-bold leading-4 tracking-[0.04em] text-deep-ink uppercase whitespace-nowrap sm:inline-flex">
               Admin Dashboard
             </span>
             <Link
               href="/login"
-              className="inline-flex items-center justify-center rounded-[4px] bg-gradient-to-t from-muted-slate to-soft-neutral px-4.5 py-2.5 font-label text-sm font-bold leading-5 tracking-[0.04em] text-deep-ink uppercase whitespace-nowrap transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-surface focus-visible:ring-offset-2 focus-visible:ring-offset-deep-ink"
+              className="inline-flex items-center justify-center rounded-[4px] bg-gradient-to-t from-muted-slate to-soft-neutral px-4 py-2 font-label text-xs font-bold leading-4 tracking-[0.04em] text-deep-ink uppercase whitespace-nowrap transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-surface focus-visible:ring-offset-2 focus-visible:ring-offset-deep-ink"
             >
               Logout
             </Link>
@@ -74,28 +74,28 @@ export function Navbar() {
 
   return (
     <header className="w-full bg-gradient-to-b from-brand-blue to-deep-ink">
-      <div className="mx-auto flex h-22 max-w-[1440px] items-center justify-between gap-7 px-4 sm:px-8 lg:px-16">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-6 px-4 sm:px-6 lg:px-8">
         <Link
           href="/"
           onClick={() => setIsMenuOpen(false)}
-          className="flex shrink-0 items-center gap-3 sm:gap-5 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-surface focus-visible:ring-offset-2 focus-visible:ring-offset-deep-ink"
+          className="flex shrink-0 items-center gap-3 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-surface focus-visible:ring-offset-2 focus-visible:ring-offset-deep-ink"
         >
           <Image
             src="/images/sabra-carrom-logo.png"
             alt="Sabra Carrom Portal logo"
-            width={40}
-            height={40}
-            className="size-10 shrink-0 object-contain"
+            width={36}
+            height={36}
+            className="size-9 shrink-0 object-contain"
             priority
           />
-          <span className="font-display text-base font-extrabold leading-7 tracking-[0.03em] text-light-surface uppercase whitespace-nowrap sm:text-xl">
+          <span className="font-display text-base font-extrabold leading-6 tracking-[0.03em] text-light-surface uppercase whitespace-nowrap sm:text-lg">
             Sabra Carrom Portal
           </span>
         </Link>
 
         <nav
           aria-label="Main navigation"
-          className="hidden flex-1 items-center justify-end gap-7 md:flex"
+          className="hidden flex-1 items-center justify-end gap-6 md:flex"
         >
           {NAV_ITEMS.map((item) => {
             const isActive = isLinkActive(pathname, item);
@@ -105,7 +105,7 @@ export function Navbar() {
                 href={item.href}
                 aria-current={isActive ? "page" : undefined}
                 className={cn(
-                  "inline-flex shrink-0 flex-col items-start justify-center border-b-4 pt-1 font-label text-sm font-bold leading-5 tracking-[0.04em] text-light-surface uppercase whitespace-nowrap transition-opacity hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-surface focus-visible:ring-offset-2 focus-visible:ring-offset-deep-ink",
+                  "inline-flex shrink-0 flex-col items-start justify-center border-b-[3px] pt-0.5 font-label text-[13px] font-bold leading-5 tracking-[0.04em] text-light-surface uppercase whitespace-nowrap transition-opacity hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-surface focus-visible:ring-offset-2 focus-visible:ring-offset-deep-ink",
                   isActive ? "border-light-surface" : "border-transparent"
                 )}
               >

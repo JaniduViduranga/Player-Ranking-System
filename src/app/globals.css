@@ -7,12 +7,12 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-sans);
-  --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-sans);
-  --font-display: var(--font-poppins);
-  --font-label: var(--font-roboto);
-  --font-bebas: var(--font-bebas-neue);
+  --font-sans: var(--font-roboto), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-heading: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
+  --font-label: var(--font-roboto), ui-sans-serif, system-ui, sans-serif;
+  --font-bebas: var(--font-bebas-neue), ui-sans-serif, system-ui, sans-serif;
   --color-brand-blue: var(--brand-blue);
   --color-deep-ink: var(--deep-ink);
   --color-light-surface: var(--light-surface);

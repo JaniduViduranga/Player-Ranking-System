@@ -264,20 +264,20 @@ export function SimpleScoreboardView() {
         onOpenSetup={() => setIsSetupOpen(true)}
       />
 
-      <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-8 px-4 pb-12 sm:px-8 lg:px-16">
+      <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 pb-10 sm:px-6 lg:px-8">
         {/* Zone A: Match controls */}
         <section
           aria-label="Match controls"
-          className="grid grid-cols-1 gap-6 rounded-[8px] border border-soft-neutral bg-gradient-to-t from-muted-slate to-soft-neutral px-6 py-5 lg:grid-cols-2"
+          className="grid grid-cols-1 gap-5 rounded-[8px] border border-soft-neutral bg-gradient-to-t from-muted-slate to-soft-neutral px-5 py-4 lg:grid-cols-2"
         >
-          <div className="flex flex-col items-center gap-3">
-            <p className="font-label text-sm font-bold leading-5 tracking-[0.04em] text-primary-navy uppercase">
+          <div className="flex flex-col items-center gap-2.5">
+            <p className="font-label text-xs font-bold leading-5 tracking-[0.04em] text-primary-navy uppercase sm:text-[13px]">
               Match Countdown
             </p>
-            <div className="flex flex-wrap items-center justify-center gap-3">
+            <div className="flex flex-wrap items-center justify-center gap-2.5">
               <span
                 aria-live="off"
-                className="font-display text-4xl font-normal leading-14 tracking-[0.02em] text-deep-ink tabular-nums sm:text-5xl"
+                className="font-display text-3xl font-normal leading-10 tracking-[0.02em] text-deep-ink tabular-nums sm:text-4xl"
               >
                 {formatCountdown(displayMs)}
               </span>
@@ -285,7 +285,7 @@ export function SimpleScoreboardView() {
               <button
                 type="button"
                 onClick={handleToggleTimer}
-                className="min-h-12 cursor-pointer rounded-[6px] border border-muted-slate bg-light-surface px-4 py-3 font-label text-sm font-bold leading-5 tracking-[0.04em] text-deep-ink uppercase transition-colors hover:bg-soft-neutral/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-navy"
+                className="min-h-10 cursor-pointer rounded-[6px] border border-muted-slate bg-light-surface px-3.5 py-2 font-label text-xs font-bold leading-5 tracking-[0.04em] text-deep-ink uppercase transition-colors hover:bg-soft-neutral/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-navy sm:text-[13px]"
               >
                 {match.timer.isRunning ? "Pause" : "Start"}
               </button>
@@ -293,29 +293,29 @@ export function SimpleScoreboardView() {
               <button
                 type="button"
                 onClick={handleResetMatch}
-                className="min-h-12 cursor-pointer rounded-[6px] border border-muted-slate bg-gradient-to-b from-brand-blue to-deep-ink px-4 py-3 font-label text-sm font-bold leading-5 tracking-[0.04em] text-light-surface uppercase transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-navy"
+                className="min-h-10 cursor-pointer rounded-[6px] border border-muted-slate bg-gradient-to-b from-brand-blue to-deep-ink px-3.5 py-2 font-label text-xs font-bold leading-5 tracking-[0.04em] text-light-surface uppercase transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-navy sm:text-[13px]"
               >
                 Reset
               </button>
             </div>
           </div>
 
-          <div className="flex flex-col items-center gap-3">
-            <p className="font-label text-sm font-bold leading-5 tracking-[0.04em] text-primary-navy uppercase">
+          <div className="flex flex-col items-center gap-2.5">
+            <p className="font-label text-xs font-bold leading-5 tracking-[0.04em] text-primary-navy uppercase sm:text-[13px]">
               Current Board · Manual
             </p>
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-3">
               <button
                 type="button"
                 aria-label="Previous board"
                 disabled={match.currentBoard <= 1}
                 onClick={() => adjustBoard(-1)}
-                className="inline-flex h-12 w-16 cursor-pointer items-center justify-center rounded-[6px] border border-muted-slate bg-light-surface font-bebas text-[40px] leading-12 tracking-[0.03em] text-deep-ink transition-colors hover:bg-soft-neutral/40 disabled:cursor-not-allowed disabled:opacity-45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-navy sm:w-20"
+                className="inline-flex h-10 w-12 cursor-pointer items-center justify-center rounded-[6px] border border-muted-slate bg-light-surface font-bebas text-2xl leading-none tracking-[0.03em] text-deep-ink transition-colors hover:bg-soft-neutral/40 disabled:cursor-not-allowed disabled:opacity-45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-navy sm:w-14"
               >
                 -
               </button>
 
-              <span className="font-display text-xl font-normal leading-9 tracking-[0.03em] text-deep-ink uppercase whitespace-nowrap sm:text-[28px]">
+              <span className="font-display text-lg font-normal leading-7 tracking-[0.03em] text-deep-ink uppercase whitespace-nowrap sm:text-xl">
                 Board {match.currentBoard} of {match.maxBoards}
               </span>
 
@@ -324,7 +324,7 @@ export function SimpleScoreboardView() {
                 aria-label="Next board"
                 disabled={match.currentBoard >= match.maxBoards}
                 onClick={() => adjustBoard(1)}
-                className="inline-flex h-12 w-16 cursor-pointer items-center justify-center rounded-[6px] border border-muted-slate bg-gradient-to-b from-brand-blue to-deep-ink font-bebas text-[40px] leading-12 tracking-[0.03em] text-light-surface transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-navy sm:w-20"
+                className="inline-flex h-10 w-12 cursor-pointer items-center justify-center rounded-[6px] border border-muted-slate bg-gradient-to-b from-brand-blue to-deep-ink font-bebas text-2xl leading-none tracking-[0.03em] text-light-surface transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-navy sm:w-14"
               >
                 +
               </button>
@@ -335,7 +335,7 @@ export function SimpleScoreboardView() {
         {/* Zone B: Player score panels */}
         <section
           aria-label="Player scores"
-          className="grid grid-cols-1 gap-6 md:grid-cols-2"
+          className="grid grid-cols-1 gap-5 md:grid-cols-2"
         >
           {(
             [
@@ -345,33 +345,33 @@ export function SimpleScoreboardView() {
           ).map((player) => (
             <article
               key={player.side}
-              className="flex flex-col items-center gap-3 rounded-[8px] border border-soft-neutral bg-light-surface p-8 text-center"
+              className="flex flex-col items-center gap-2.5 rounded-[8px] border border-soft-neutral bg-light-surface p-6 text-center"
             >
-              <div className="flex flex-col gap-2 uppercase">
-                <p className="font-label text-xl font-bold leading-5 tracking-[0.04em] text-deep-ink">
+              <div className="flex flex-col gap-1 uppercase">
+                <p className="font-label text-sm font-bold leading-5 tracking-[0.04em] text-deep-ink sm:text-base">
                   Player {player.side}
                 </p>
-                <h2 className="font-display text-2xl font-bold leading-9 tracking-[0.03em] text-deep-ink sm:text-[28px]">
+                <h2 className="font-display text-xl font-bold leading-7 tracking-[0.03em] text-deep-ink sm:text-2xl">
                   {player.name}
                 </h2>
               </div>
 
               <div className="flex flex-col items-center uppercase">
-                <p className="font-display text-[96px] font-medium leading-none tracking-[0.02em] text-deep-ink tabular-nums sm:text-[112px] sm:leading-[128px]">
+                <p className="font-display text-6xl font-medium leading-none tracking-[0.02em] text-deep-ink tabular-nums sm:text-7xl">
                   {String(player.score).padStart(2, "0")}
                 </p>
-                <span className="font-label text-xs font-bold leading-4 text-deep-ink">
+                <span className="mt-1 font-label text-xs font-bold leading-4 text-deep-ink">
                   Points
                 </span>
               </div>
 
-              <div className="mt-2 flex items-center gap-4">
+              <div className="mt-2 flex items-center gap-3">
                 <button
                   type="button"
                   aria-label={`Subtract 1 point from ${player.name}`}
                   disabled={player.score <= 0}
                   onClick={() => adjustScore(player.side, -1)}
-                  className="inline-flex size-20 cursor-pointer items-center justify-center rounded-[6px] border border-muted-slate bg-light-surface font-display text-4xl font-normal text-deep-ink transition-colors hover:bg-soft-neutral/40 disabled:cursor-not-allowed disabled:opacity-45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-navy"
+                  className="inline-flex size-14 cursor-pointer items-center justify-center rounded-[6px] border border-muted-slate bg-light-surface font-display text-2xl font-normal text-deep-ink transition-colors hover:bg-soft-neutral/40 disabled:cursor-not-allowed disabled:opacity-45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-navy"
                 >
                   -
                 </button>
@@ -379,7 +379,7 @@ export function SimpleScoreboardView() {
                   type="button"
                   aria-label={`Add 1 point to ${player.name}`}
                   onClick={() => adjustScore(player.side, 1)}
-                  className="inline-flex size-20 cursor-pointer items-center justify-center rounded-[6px] border border-primary-navy bg-gradient-to-b from-brand-blue to-deep-ink font-display text-4xl font-normal text-light-surface transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-navy"
+                  className="inline-flex size-14 cursor-pointer items-center justify-center rounded-[6px] border border-primary-navy bg-gradient-to-b from-brand-blue to-deep-ink font-display text-2xl font-normal text-light-surface transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-navy"
                 >
                   +
                 </button>

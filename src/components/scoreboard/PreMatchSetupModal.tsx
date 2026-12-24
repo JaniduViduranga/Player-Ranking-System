@@ -110,20 +110,20 @@ export function PreMatchSetupModal({
         aria-modal="true"
         aria-labelledby="pre-match-setup-title"
         onClick={(event) => event.stopPropagation()}
-        className="w-full max-w-[567px] rounded-[12px] border border-soft-neutral bg-light-surface p-6 shadow-xl sm:p-8"
+        className="w-full max-w-[520px] rounded-[12px] border border-soft-neutral bg-light-surface p-5 shadow-xl sm:p-6"
       >
-        <form onSubmit={handleSubmit} className="flex flex-col gap-6">
+        <form onSubmit={handleSubmit} className="flex flex-col gap-5">
           <div className="flex items-center justify-between gap-3">
             <h2
               id="pre-match-setup-title"
-              className="font-display text-2xl font-normal leading-10 tracking-[0.03em] text-deep-ink uppercase sm:text-[28px]"
+              className="font-display text-xl font-normal leading-8 tracking-[0.03em] text-deep-ink uppercase sm:text-2xl"
             >
               Pre-Match Setup
             </h2>
             <button
               type="button"
               onClick={onClose}
-              className="inline-flex h-11 cursor-pointer items-center justify-center rounded-[6px] bg-soft-neutral px-3 font-label text-xs font-bold leading-4 text-deep-ink uppercase transition-opacity hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-navy"
+              className="inline-flex h-9 cursor-pointer items-center justify-center rounded-[6px] bg-soft-neutral px-3 font-label text-xs font-bold leading-4 text-deep-ink uppercase transition-opacity hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-navy"
             >
               Close
             </button>
@@ -249,7 +249,7 @@ export function PreMatchSetupModal({
 
           <button
             type="submit"
-            className="inline-flex min-h-14 w-full cursor-pointer items-center justify-center rounded-[6px] border border-primary-navy bg-gradient-to-b from-brand-blue to-deep-ink p-4 font-label text-sm font-bold leading-5 tracking-[0.04em] text-light-surface uppercase transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-navy focus-visible:ring-offset-2 focus-visible:ring-offset-light-surface"
+            className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center rounded-[6px] border border-primary-navy bg-gradient-to-b from-brand-blue to-deep-ink px-4 py-3 font-label text-xs font-bold leading-5 tracking-[0.04em] text-light-surface uppercase transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-navy focus-visible:ring-offset-2 focus-visible:ring-offset-light-surface sm:text-[13px]"
           >
             Start Match
           </button>

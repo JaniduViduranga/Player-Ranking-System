@@ -8,8 +8,8 @@ interface RankingsErrorProps {
 export default function RankingsError({ reset }: RankingsErrorProps) {
   return (
     <main className="w-full bg-light-surface text-deep-ink">
-      <div className="mx-auto flex w-full max-w-[1440px] flex-col items-start gap-4 px-4 py-12 sm:px-8 lg:px-16">
-        <h1 className="font-display text-3xl font-normal tracking-[0.03em] text-deep-ink uppercase sm:text-[40px]">
+      <div className="mx-auto flex w-full max-w-7xl flex-col items-start gap-4 px-4 py-8 sm:px-6 lg:px-8">
+        <h1 className="font-display text-2xl font-normal tracking-[0.03em] text-deep-ink uppercase sm:text-3xl">
           Official Squad Rankings
         </h1>
         <div

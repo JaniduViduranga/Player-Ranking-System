@@ -304,14 +304,14 @@ export function AdminDashboardView() {
 
   return (
     <main className="w-full bg-light-surface text-deep-ink">
-      <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-7 px-4 py-8 sm:px-8 lg:px-16 lg:py-10">
+      <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-7 sm:px-6 lg:px-8">
         {/* Overview and season stats */}
-        <section className="flex flex-col gap-5">
-          <div className="flex flex-col gap-2">
-            <h1 className="font-display text-3xl font-normal leading-tight tracking-[0.03em] text-deep-ink uppercase sm:text-[40px] sm:leading-12">
+        <section className="flex flex-col gap-4">
+          <div className="flex flex-col gap-1.5">
+            <h1 className="font-display text-2xl font-normal leading-tight tracking-[0.03em] text-deep-ink uppercase sm:text-3xl">
               Admin Dashboard
             </h1>
-            <p className="font-label text-base font-normal leading-6 text-deep-ink">
+            <p className="font-label text-sm font-normal leading-5 text-deep-ink sm:text-[15px]">
               Manage official results, player availability and match-day notices.
             </p>
           </div>
@@ -324,15 +324,15 @@ export function AdminDashboardView() {
             ].map((stat) => (
               <article
                 key={stat.label}
-                className="flex flex-col gap-2 rounded-[8px] bg-gradient-to-t from-muted-slate to-soft-neutral p-5 text-deep-ink"
+                className="flex flex-col gap-1.5 rounded-[8px] bg-gradient-to-t from-muted-slate to-soft-neutral p-4 text-deep-ink"
               >
-                <p className="font-label text-xs font-bold leading-4 uppercase">
+                <p className="font-label text-[11px] font-bold leading-4 uppercase">
                   {stat.label}
                 </p>
-                <p className="font-display text-4xl font-normal leading-12 tracking-[0.03em] uppercase tabular-nums sm:text-[40px]">
+                <p className="font-display text-3xl font-normal leading-10 tracking-[0.03em] uppercase tabular-nums">
                   {stat.value}
                 </p>
-                <p className="font-label text-sm font-normal leading-5">
+                <p className="font-label text-xs font-normal leading-4 sm:text-[13px]">
                   Awaiting season data
                 </p>
               </article>
@@ -358,12 +358,12 @@ export function AdminDashboardView() {
         {/* Record Official Match Result */}
         <section
           aria-labelledby="record-match-heading"
-          className="flex flex-col gap-6 rounded-[8px] border border-soft-neutral bg-light-surface p-6 sm:p-7"
+          className="flex flex-col gap-5 rounded-[8px] border border-soft-neutral bg-light-surface p-5 sm:p-6"
         >
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2
               id="record-match-heading"
-              className="font-display text-2xl font-semibold leading-9 tracking-[0.03em] text-deep-ink uppercase sm:text-[28px]"
+              className="font-display text-xl font-semibold leading-7 tracking-[0.03em] text-deep-ink uppercase sm:text-2xl"
             >
               {editingMatchId
                 ? `Edit Match Result (${editingMatchId})`
@@ -380,10 +380,10 @@ export function AdminDashboardView() {
             )}
           </div>
 
-          <form onSubmit={handleSubmitMatch} className="flex flex-col gap-5">
-            <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-              <div className="flex flex-col gap-2">
-                <span className="font-label text-xs font-bold leading-4 text-deep-ink uppercase">
+          <form onSubmit={handleSubmitMatch} className="flex flex-col gap-4">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <div className="flex flex-col gap-1.5">
+                <span className="font-label text-[11px] font-bold leading-4 text-deep-ink uppercase">
                   Division
                 </span>
                 <div className="grid grid-cols-2 overflow-hidden rounded-[4px]">
@@ -401,7 +401,7 @@ export function AdminDashboardView() {
                         aria-pressed={isSelected}
                         onClick={() => handleDivisionChange(opt.id)}
                         className={cn(
-                          "min-h-[52px] cursor-pointer px-3 py-4 text-center font-label text-sm font-bold leading-5 tracking-[0.04em] uppercase transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-navy focus-visible:ring-inset",
+                          "min-h-10.5 cursor-pointer px-3 py-2.5 text-center font-label text-xs font-bold leading-5 tracking-[0.04em] uppercase transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-navy focus-visible:ring-inset sm:text-[13px]",
                           isSelected
                             ? "bg-gradient-to-b from-brand-blue to-deep-ink text-light-surface"
                             : "bg-gradient-to-t from-muted-slate to-soft-neutral text-deep-ink hover:opacity-90"
@@ -414,29 +414,29 @@ export function AdminDashboardView() {
                 </div>
               </div>
 
-              <label className="flex flex-col gap-2">
-                <span className="font-label text-xs font-bold leading-4 text-deep-ink uppercase">
+              <label className="flex flex-col gap-1.5">
+                <span className="font-label text-[11px] font-bold leading-4 text-deep-ink uppercase">
                   Match Date
                 </span>
                 <input
                   type="date"
                   value={matchDate}
                   onChange={(e) => setMatchDate(e.target.value)}
-                  className="min-h-[52px] rounded-[6px] border border-muted-slate bg-light-surface px-3.5 py-3 font-label text-sm font-normal text-deep-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-navy"
+                  className="min-h-10.5 rounded-[6px] border border-muted-slate bg-light-surface px-3 py-2 font-label text-sm font-normal text-deep-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-navy"
                 />
               </label>
             </div>
 
-            <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-              <div className="flex flex-col gap-4">
-                <label className="flex flex-col gap-2">
-                  <span className="font-label text-xs font-bold leading-4 text-deep-ink uppercase">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <div className="flex flex-col gap-3.5">
+                <label className="flex flex-col gap-1.5">
+                  <span className="font-label text-[11px] font-bold leading-4 text-deep-ink uppercase">
                     Player 1
                   </span>
                   <select
                     value={selectedP1?.id ?? ""}
                     onChange={(e) => setPlayer1Id(e.target.value)}
-                    className="min-h-[52px] rounded-[6px] border border-muted-slate bg-light-surface px-3.5 py-3 font-label text-sm font-normal text-deep-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-navy"
+                    className="min-h-10.5 rounded-[6px] border border-muted-slate bg-light-surface px-3 py-2 font-label text-sm font-normal text-deep-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-navy"
                   >
                     {activeDivisionPlayers.map((p) => (
                       <option key={p.id} value={p.id}>
@@ -446,8 +446,8 @@ export function AdminDashboardView() {
                   </select>
                 </label>
 
-                <label className="flex flex-col gap-2">
-                  <span className="font-label text-xs font-bold leading-4 text-deep-ink uppercase">
+                <label className="flex flex-col gap-1.5">
+                  <span className="font-label text-[11px] font-bold leading-4 text-deep-ink uppercase">
                     Player 1 Final Score (0–25)
                   </span>
                   <input
@@ -456,20 +456,20 @@ export function AdminDashboardView() {
                     max={25}
                     value={player1ScoreInput}
                     onChange={(e) => setPlayer1ScoreInput(e.target.value)}
-                    className="min-h-[52px] rounded-[6px] border border-muted-slate bg-light-surface px-3.5 py-3 font-label text-sm font-medium text-deep-ink tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-navy"
+                    className="min-h-10.5 rounded-[6px] border border-muted-slate bg-light-surface px-3 py-2 font-label text-sm font-medium text-deep-ink tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-navy"
                   />
                 </label>
               </div>
 
-              <div className="flex flex-col gap-4">
-                <label className="flex flex-col gap-2">
-                  <span className="font-label text-xs font-bold leading-4 text-deep-ink uppercase">
+              <div className="flex flex-col gap-3.5">
+                <label className="flex flex-col gap-1.5">
+                  <span className="font-label text-[11px] font-bold leading-4 text-deep-ink uppercase">
                     Player 2
                   </span>
                   <select
                     value={selectedP2?.id ?? ""}
                     onChange={(e) => setPlayer2Id(e.target.value)}
-                    className="min-h-[52px] rounded-[6px] border border-muted-slate bg-light-surface px-3.5 py-3 font-label text-sm font-normal text-deep-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-navy"
+                    className="min-h-10.5 rounded-[6px] border border-muted-slate bg-light-surface px-3 py-2 font-label text-sm font-normal text-deep-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-navy"
                   >
                     {activeDivisionPlayers.map((p) => (
                       <option key={p.id} value={p.id}>
@@ -479,8 +479,8 @@ export function AdminDashboardView() {
                   </select>
                 </label>
 
-                <label className="flex flex-col gap-2">
-                  <span className="font-label text-xs font-bold leading-4 text-deep-ink uppercase">
+                <label className="flex flex-col gap-1.5">
+                  <span className="font-label text-[11px] font-bold leading-4 text-deep-ink uppercase">
                     Player 2 Final Score (0–25)
                   </span>
                   <input
@@ -489,7 +489,7 @@ export function AdminDashboardView() {
                     max={25}
                     value={player2ScoreInput}
                     onChange={(e) => setPlayer2ScoreInput(e.target.value)}
-                    className="min-h-[52px] rounded-[6px] border border-muted-slate bg-light-surface px-3.5 py-3 font-label text-sm font-medium text-deep-ink tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-navy"
+                    className="min-h-10.5 rounded-[6px] border border-muted-slate bg-light-surface px-3 py-2 font-label text-sm font-medium text-deep-ink tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-navy"
                   />
                 </label>
               </div>
@@ -504,9 +504,9 @@ export function AdminDashboardView() {
               </p>
             )}
 
-            <div className="flex flex-col gap-4 lg:flex-row lg:items-stretch lg:gap-6">
-              <div className="flex flex-1 items-center rounded-[6px] bg-gradient-to-t from-muted-slate to-soft-neutral p-4">
-                <p className="font-label text-sm font-normal leading-5 text-deep-ink">
+            <div className="flex flex-col gap-3 lg:flex-row lg:items-stretch lg:gap-5">
+              <div className="flex flex-1 items-center rounded-[6px] bg-gradient-to-t from-muted-slate to-soft-neutral px-4 py-3">
+                <p className="font-label text-xs font-normal leading-5 text-deep-ink sm:text-sm">
                   {selectedP1 && selectedP2 && scoresValid
                     ? buildResultPreview(
                         selectedP1.name,
@@ -520,7 +520,7 @@ export function AdminDashboardView() {
 
               <button
                 type="submit"
-                className="inline-flex min-h-14 cursor-pointer items-center justify-center rounded-[6px] bg-gradient-to-b from-brand-blue to-deep-ink px-5 py-4 font-label text-sm font-bold leading-5 tracking-[0.04em] text-light-surface uppercase transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-navy focus-visible:ring-offset-2 focus-visible:ring-offset-light-surface lg:w-[352px] lg:shrink-0"
+                className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-[6px] bg-gradient-to-b from-brand-blue to-deep-ink px-5 py-2.5 font-label text-xs font-bold leading-5 tracking-[0.04em] text-light-surface uppercase transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-navy focus-visible:ring-offset-2 focus-visible:ring-offset-light-surface sm:text-[13px] lg:w-[300px] lg:shrink-0"
               >
                 {editingMatchId
                   ? "Save Match Changes"
@@ -535,18 +535,18 @@ export function AdminDashboardView() {
           aria-labelledby="audit-log-heading"
           className="overflow-hidden rounded-[8px] border border-soft-neutral bg-light-surface"
         >
-          <div className="flex flex-col gap-3 p-6">
-            <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+          <div className="flex flex-col gap-2.5 p-5 sm:p-6">
+            <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
               <h2
                 id="audit-log-heading"
-                className="font-display text-2xl font-semibold leading-9 tracking-[0.03em] text-deep-ink uppercase sm:text-[28px]"
+                className="font-display text-xl font-semibold leading-7 tracking-[0.03em] text-deep-ink uppercase sm:text-2xl"
               >
                 Official Match History Audit Log
               </h2>
 
-              <label className="relative flex h-12 w-full items-center md:w-[360px]">
+              <label className="relative flex h-10.5 w-full items-center md:w-[320px]">
                 <Search
-                  className="pointer-events-none absolute left-3.5 size-5 text-deep-ink"
+                  className="pointer-events-none absolute left-3 size-4 text-deep-ink"
                   aria-hidden="true"
                 />
                 <input
@@ -555,20 +555,20 @@ export function AdminDashboardView() {
                   onChange={(e) => setAuditSearch(e.target.value)}
                   placeholder="Search date, player or division"
                   aria-label="Search official match history"
-                  className="h-full w-full rounded-[6px] border border-muted-slate bg-light-surface pl-11 pr-3.5 font-label text-sm font-normal text-deep-ink placeholder:text-primary-navy/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-navy"
+                  className="h-full w-full rounded-[6px] border border-muted-slate bg-light-surface pl-9.5 pr-3 font-label text-sm font-normal text-deep-ink placeholder:text-primary-navy/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-navy"
                 />
               </label>
             </div>
 
-            <p className="font-label text-xs font-bold leading-4 text-deep-ink uppercase">
+            <p className="font-label text-[11px] font-bold leading-4 text-deep-ink uppercase">
               Illustrative matches • Outcome shown for Player 1
             </p>
           </div>
 
           <div className="w-full overflow-x-auto">
-            <table className="w-full min-w-[960px] border-collapse text-left">
+            <table className="w-full min-w-[820px] border-collapse text-left">
               <thead>
-                <tr className="h-12 bg-gradient-to-t from-muted-slate to-soft-neutral">
+                <tr className="h-11 bg-gradient-to-t from-muted-slate to-soft-neutral">
                   <th
                     scope="col"
                     className="px-4 font-label text-xs font-bold leading-4 text-deep-ink uppercase"
@@ -632,7 +632,7 @@ export function AdminDashboardView() {
                     return (
                       <tr
                         key={row.id}
-                        className="h-[72px] border-b border-soft-neutral bg-light-surface"
+                        className="h-13 border-b border-soft-neutral bg-light-surface"
                       >
                         <td className="px-4 font-label text-sm font-normal text-deep-ink tabular-nums">
                           {formatDateDisplay(row.date)}
@@ -693,15 +693,15 @@ export function AdminDashboardView() {
             </table>
           </div>
 
-          <div className="flex flex-col gap-4 px-6 py-5 sm:flex-row sm:items-center sm:justify-between">
-            <p className="font-label text-sm font-normal leading-5 text-deep-ink">
+          <div className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+            <p className="font-label text-xs font-normal leading-5 text-deep-ink sm:text-sm">
               {filteredMatches.length} illustrative records shown • Replace
               sample records with official match data.
             </p>
             <button
               type="button"
               onClick={handleExportCsv}
-              className="inline-flex min-h-[52px] cursor-pointer items-center justify-center rounded-[4px] border border-muted-slate bg-light-surface px-5 py-3.5 font-label text-sm font-bold leading-5 tracking-[0.04em] text-deep-ink uppercase transition-colors hover:bg-soft-neutral/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-navy sm:w-[272px]"
+              className="inline-flex min-h-10.5 cursor-pointer items-center justify-center rounded-[4px] border border-muted-slate bg-light-surface px-4 py-2 font-label text-xs font-bold leading-5 tracking-[0.04em] text-deep-ink uppercase transition-colors hover:bg-soft-neutral/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-navy sm:w-[240px] sm:text-[13px]"
             >
               Export Rankings (CSV/PDF)
             </button>
@@ -709,10 +709,10 @@ export function AdminDashboardView() {
         </section>
 
         {/* Player Roster Manager + Home Page Match-Day Notice Editor */}
-        <section className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <section className="grid grid-cols-1 gap-5 lg:grid-cols-2">
           {/* Player Roster Manager */}
-          <article className="flex flex-col gap-5 rounded-[8px] border border-soft-neutral bg-light-surface px-6 py-7">
-            <h2 className="font-display text-2xl font-semibold leading-9 tracking-[0.03em] text-deep-ink uppercase sm:text-[28px]">
+          <article className="flex flex-col gap-4 rounded-[8px] border border-soft-neutral bg-light-surface px-5 py-6">
+            <h2 className="font-display text-xl font-semibold leading-7 tracking-[0.03em] text-deep-ink uppercase sm:text-2xl">
               Player Roster Manager
             </h2>
 
@@ -863,8 +863,8 @@ export function AdminDashboardView() {
           </article>
 
           {/* Home Page Match-Day Notice Editor */}
-          <article className="flex flex-col gap-5 rounded-[8px] border border-soft-neutral bg-light-surface px-6 py-7">
-            <h2 className="font-display text-2xl font-semibold leading-9 tracking-[0.03em] text-deep-ink uppercase sm:text-[28px]">
+          <article className="flex flex-col gap-4 rounded-[8px] border border-soft-neutral bg-light-surface px-5 py-6">
+            <h2 className="font-display text-xl font-semibold leading-7 tracking-[0.03em] text-deep-ink uppercase sm:text-2xl">
               Home Page Match-Day Notice Editor
             </h2>
             <p className="font-label text-sm font-normal leading-5 text-deep-ink">

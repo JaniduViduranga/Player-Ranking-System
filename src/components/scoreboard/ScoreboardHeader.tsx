@@ -15,7 +15,7 @@ export function ScoreboardHeader({
   onOpenSetup,
 }: ScoreboardHeaderProps) {
   return (
-    <div className="mx-auto flex w-full max-w-[1440px] flex-wrap items-center justify-between gap-3 px-4 py-6 sm:px-8 lg:px-16">
+    <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-5 sm:px-6 lg:px-8">
       <div
         role="navigation"
         aria-label="Scoreboard mode"
@@ -25,7 +25,7 @@ export function ScoreboardHeader({
           href="/scoreboard/simple"
           aria-current={activeMode === "simple" ? "page" : undefined}
           className={cn(
-            "inline-flex min-h-14 items-center justify-center rounded-[6px] border px-6 py-4 font-label text-sm font-bold leading-5 tracking-[0.04em] uppercase whitespace-nowrap transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-navy focus-visible:ring-offset-2 focus-visible:ring-offset-light-surface",
+            "inline-flex min-h-11 items-center justify-center rounded-[6px] border px-4 py-2.5 font-label text-xs font-bold leading-5 tracking-[0.04em] uppercase whitespace-nowrap transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-navy focus-visible:ring-offset-2 focus-visible:ring-offset-light-surface sm:text-[13px]",
             activeMode === "simple"
               ? "border-muted-slate bg-gradient-to-b from-brand-blue to-deep-ink text-light-surface"
               : "border-soft-neutral bg-gradient-to-t from-muted-slate to-soft-neutral text-deep-ink hover:opacity-90"
@@ -38,7 +38,7 @@ export function ScoreboardHeader({
           href="/scoreboard/detailed"
           aria-current={activeMode === "detailed" ? "page" : undefined}
           className={cn(
-            "inline-flex min-h-14 items-center justify-center rounded-[6px] border px-6 py-4 font-label text-sm font-bold leading-5 tracking-[0.04em] uppercase whitespace-nowrap transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-navy focus-visible:ring-offset-2 focus-visible:ring-offset-light-surface",
+            "inline-flex min-h-11 items-center justify-center rounded-[6px] border px-4 py-2.5 font-label text-xs font-bold leading-5 tracking-[0.04em] uppercase whitespace-nowrap transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-navy focus-visible:ring-offset-2 focus-visible:ring-offset-light-surface sm:text-[13px]",
             activeMode === "detailed"
               ? "border-brand-blue bg-gradient-to-b from-brand-blue to-deep-ink text-light-surface"
               : "border-muted-slate bg-light-surface text-deep-ink hover:bg-soft-neutral/40"
@@ -51,7 +51,7 @@ export function ScoreboardHeader({
       <button
         type="button"
         onClick={onOpenSetup}
-        className="inline-flex min-h-14 cursor-pointer items-center justify-center rounded-[6px] border border-muted-slate bg-light-surface px-4 py-3 font-label text-sm font-bold leading-5 tracking-[0.04em] text-deep-ink uppercase whitespace-nowrap transition-colors hover:bg-soft-neutral/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-navy focus-visible:ring-offset-2 focus-visible:ring-offset-light-surface"
+        className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-[6px] border border-muted-slate bg-light-surface px-4 py-2.5 font-label text-xs font-bold leading-5 tracking-[0.04em] text-deep-ink uppercase whitespace-nowrap transition-colors hover:bg-soft-neutral/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-navy focus-visible:ring-offset-2 focus-visible:ring-offset-light-surface sm:text-[13px]"
       >
         Pre-Match Setup / New Match
       </button>
