@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useTransition } from "react";
+import Link from "next/link";
 import { cn } from "@/lib/utils";
 import {
   PreMatchSetupModal,
@@ -16,11 +17,19 @@ import {
   startTimer,
   type TimerState,
 } from "../../lib/scoreboard-timer";
+import {
+  finishDetailedMatchAction,
+  recordFrameAction,
+  resetDetailedMatchAction,
+  startDetailedMatchAction,
+  undoLastFrameAction,
+  updateTimerStateAction,
+} from "./actions";
 
 type Side = "A" | "B";
 type QueenChoice = "A" | "B" | "none";
 
-interface BoardRecord {
+export interface BoardRecord {
   id: string;
   boardNumber: number;
   breakPlayer: Side;
@@ -32,25 +41,71 @@ interface BoardRecord {
   playerBPts: number;
 }
 
-interface DetailedMatchState {
+export interface InitialDetailedMatch {
+  matchId: string;
+  matchCode: string;
   playerAName: string;
   playerBName: string;
   tossWinner: Side;
   maxBoards: number;
   timeLimitMinutes: 60 | 45 | 30;
   timer: TimerState;
+  status: "in_progress" | "completed";
+  winner: string | null;
+  player1Total: number;
+  player2Total: number;
+  frames: BoardRecord[];
+}
+
+interface DetailedMatchState {
+  matchId: string | null;
+  matchCode: string | null;
+  playerAName: string;
+  playerBName: string;
+  tossWinner: Side;
+  maxBoards: number;
+  timeLimitMinutes: 60 | 45 | 30;
+  timer: TimerState;
+  status: "in_progress" | "completed";
+  winner: string | null;
+  dbTotalA: number | null;
+  dbTotalB: number | null;
   frames: BoardRecord[];
 }
 
 function createDefaultDetailedState(): DetailedMatchState {
   return {
+    matchId: null,
+    matchCode: null,
     playerAName: "Player A",
     playerBName: "Player B",
     tossWinner: "A",
     maxBoards: 8,
     timeLimitMinutes: 60,
     timer: createInitialTimer(60),
+    status: "in_progress",
+    winner: null,
+    dbTotalA: null,
+    dbTotalB: null,
     frames: [],
+  };
+}
+
+function createFromInitial(initial: InitialDetailedMatch): DetailedMatchState {
+  return {
+    matchId: initial.matchId,
+    matchCode: initial.matchCode,
+    playerAName: initial.playerAName,
+    playerBName: initial.playerBName,
+    tossWinner: initial.tossWinner,
+    maxBoards: initial.maxBoards,
+    timeLimitMinutes: initial.timeLimitMinutes,
+    timer: initial.timer,
+    status: initial.status,
+    winner: initial.winner,
+    dbTotalA: initial.player1Total,
+    dbTotalB: initial.player2Total,
+    frames: initial.frames,
   };
 }
 
@@ -65,18 +120,35 @@ function formatQueenLabel(queenCovered: QueenChoice, bonus: number): string {
   return `Player ${queenCovered} (+${bonus})`;
 }
 
-export function DetailedScoreboardView() {
-  const [match, setMatch] = useState<DetailedMatchState>(
-    createDefaultDetailedState
+interface DetailedScoreboardViewProps {
+  initialMatch?: InitialDetailedMatch | null;
+  initialError?: string | null;
+}
+
+export function DetailedScoreboardView({
+  initialMatch = null,
+  initialError = null,
+}: DetailedScoreboardViewProps) {
+  const [match, setMatch] = useState<DetailedMatchState>(() =>
+    initialMatch ? createFromInitial(initialMatch) : createDefaultDetailedState()
   );
   const [now, setNow] = useState<number | null>(null);
   const [isSetupOpen, setIsSetupOpen] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(initialError);
+  const [isPending, startTransition] = useTransition();
 
   // Current board entry form state
-  const [entryBoard, setEntryBoard] = useState<number>(1);
+  const [entryBoard, setEntryBoard] = useState<number>(() => {
+    if (!initialMatch) return 1;
+    const lastBoardNo =
+      initialMatch.frames[initialMatch.frames.length - 1]?.boardNumber ?? 0;
+    return Math.min(initialMatch.maxBoards, lastBoardNo + 1);
+  });
   const [boardWinner, setBoardWinner] = useState<Side>("A");
   const [coinsLeft, setCoinsLeft] = useState<number>(1);
   const [queenCovered, setQueenCovered] = useState<QueenChoice>("none");
+
+  const isCompleted = match.status === "completed";
 
   // Recompute countdown from endTimestamp while running
   useEffect(() => {
@@ -86,10 +158,14 @@ export function DetailedScoreboardView() {
       const currentNow = Date.now();
       setNow(currentNow);
       if (getRemainingMs(match.timer, currentNow) <= 0) {
+        const paused = pauseTimer(match.timer, currentNow);
         setMatch((prev) => ({
           ...prev,
-          timer: pauseTimer(prev.timer, currentNow),
+          timer: paused,
         }));
+        if (match.matchId) {
+          void updateTimerStateAction(match.matchId, paused);
+        }
       }
     };
 
@@ -100,14 +176,14 @@ export function DetailedScoreboardView() {
       window.clearTimeout(immediate);
       window.clearInterval(interval);
     };
-  }, [match.timer]);
+  }, [match.timer, match.matchId]);
 
   const displayMs =
     match.timer.isRunning && now !== null
       ? getRemainingMs(match.timer, now)
       : match.timer.remainingMs;
 
-  // Totals derived from recorded frames (AGENTS.md §7)
+  // Running totals derived from frames + DB totals
   const { totalA, totalB, historyWithTotals } = useMemo(() => {
     const rows = match.frames.reduce<
       Array<BoardRecord & { runningA: number; runningB: number }>
@@ -119,11 +195,11 @@ export function DetailedScoreboardView() {
     }, []);
     const last = rows[rows.length - 1];
     return {
-      totalA: last?.runningA ?? 0,
-      totalB: last?.runningB ?? 0,
+      totalA: match.dbTotalA ?? last?.runningA ?? 0,
+      totalB: match.dbTotalB ?? last?.runningB ?? 0,
       historyWithTotals: rows,
     };
-  }, [match.frames]);
+  }, [match.frames, match.dbTotalA, match.dbTotalB]);
 
   const currentBreak = getBreakForBoard(entryBoard, match.tossWinner);
   const hasProgress =
@@ -132,14 +208,24 @@ export function DetailedScoreboardView() {
     displayMs < match.timer.durationMs;
 
   const handleToggleTimer = () => {
+    if (isCompleted) return;
     const currentNow = Date.now();
     setNow(currentNow);
+    const nextTimer = match.timer.isRunning
+      ? pauseTimer(match.timer, currentNow)
+      : startTimer(match.timer, currentNow);
+
     setMatch((prev) => ({
       ...prev,
-      timer: prev.timer.isRunning
-        ? pauseTimer(prev.timer, currentNow)
-        : startTimer(prev.timer, currentNow),
+      timer: nextTimer,
     }));
+
+    if (match.matchId) {
+      startTransition(async () => {
+        const res = await updateTimerStateAction(match.matchId!, nextTimer);
+        if (!res.ok) setActionError(res.error);
+      });
+    }
   };
 
   const handleResetMatch = () => {
@@ -151,69 +237,248 @@ export function DetailedScoreboardView() {
     ) {
       return;
     }
-    setMatch((prev) => ({
-      ...prev,
-      timer: resetTimer(prev.timer),
-      frames: [],
-    }));
-    setEntryBoard(1);
-    setCoinsLeft(1);
-    setQueenCovered("none");
+
+    const nextTimer = resetTimer(match.timer);
+    setActionError(null);
+
+    if (match.matchId) {
+      startTransition(async () => {
+        const res = await resetDetailedMatchAction({
+          matchId: match.matchId!,
+          timerState: nextTimer,
+        });
+        if (!res.ok) {
+          setActionError(res.error);
+          return;
+        }
+        setMatch((prev) => ({
+          ...prev,
+          timer: nextTimer,
+          status: "in_progress",
+          winner: null,
+          dbTotalA: 0,
+          dbTotalB: 0,
+          frames: [],
+        }));
+        setEntryBoard(1);
+        setCoinsLeft(1);
+        setQueenCovered("none");
+      });
+    } else {
+      setMatch((prev) => ({
+        ...prev,
+        timer: nextTimer,
+        frames: [],
+      }));
+      setEntryBoard(1);
+      setCoinsLeft(1);
+      setQueenCovered("none");
+    }
   };
 
   const handleStartNewMatch = (values: MatchSetupValues) => {
-    setMatch({
-      playerAName: values.playerAName,
-      playerBName: values.playerBName,
-      tossWinner: values.tossWinner,
-      maxBoards: values.maxBoards,
-      timeLimitMinutes: values.timeLimitMinutes,
-      timer: createInitialTimer(values.timeLimitMinutes),
-      frames: [],
+    setActionError(null);
+    const nextTimer = createInitialTimer(values.timeLimitMinutes);
+
+    startTransition(async () => {
+      const result = await startDetailedMatchAction({
+        playerAName: values.playerAName,
+        playerBName: values.playerBName,
+        tossWinner: values.tossWinner,
+        maxBoards: values.maxBoards,
+        timeLimitMinutes: values.timeLimitMinutes,
+        timerState: nextTimer,
+      });
+
+      if (!result.ok) {
+        setActionError(result.error);
+        return;
+      }
+
+      setMatch({
+        matchId: result.data.id,
+        matchCode: result.data.matchCode,
+        playerAName: values.playerAName,
+        playerBName: values.playerBName,
+        tossWinner: values.tossWinner,
+        maxBoards: values.maxBoards,
+        timeLimitMinutes: values.timeLimitMinutes,
+        timer: nextTimer,
+        status: "in_progress",
+        winner: null,
+        dbTotalA: 0,
+        dbTotalB: 0,
+        frames: [],
+      });
+      setEntryBoard(1);
+      setBoardWinner("A");
+      setCoinsLeft(1);
+      setQueenCovered("none");
+      setIsSetupOpen(false);
     });
-    setEntryBoard(1);
-    setBoardWinner("A");
-    setCoinsLeft(1);
-    setQueenCovered("none");
-    setIsSetupOpen(false);
   };
 
   const handleRecordBoard = () => {
+    if (isCompleted) return;
+    setActionError(null);
+
     const winnerCurrentTotal = boardWinner === "A" ? totalA : totalB;
     const queenEligible =
       queenCovered === boardWinner && winnerCurrentTotal < 22;
     const queenBonus = queenEligible ? 3 : 0;
     const awardedPts = coinsLeft + queenBonus;
+    const player1Score = boardWinner === "A" ? awardedPts : 0;
+    const player2Score = boardWinner === "B" ? awardedPts : 0;
+    const snapshotTimer = match.timer.isRunning
+      ? {
+        ...match.timer,
+        remainingMs: getRemainingMs(match.timer, Date.now()),
+      }
+      : match.timer;
 
-    const newRecord: BoardRecord = {
-      id: `${Date.now()}-${entryBoard}`,
-      boardNumber: entryBoard,
-      breakPlayer: currentBreak,
-      winner: boardWinner,
-      coinsLeft,
-      queenCovered,
-      queenBonus,
-      playerAPts: boardWinner === "A" ? awardedPts : 0,
-      playerBPts: boardWinner === "B" ? awardedPts : 0,
-    };
+    startTransition(async () => {
+      let activeMatchId = match.matchId;
+      let activeMatchCode = match.matchCode;
 
-    setMatch((prev) => ({
-      ...prev,
-      frames: [...prev.frames, newRecord],
-    }));
-    setEntryBoard((prev) => Math.min(match.maxBoards, prev + 1));
-    setCoinsLeft(1);
-    setQueenCovered("none");
+      if (!activeMatchId) {
+        const startRes = await startDetailedMatchAction({
+          playerAName: match.playerAName,
+          playerBName: match.playerBName,
+          tossWinner: match.tossWinner,
+          maxBoards: match.maxBoards,
+          timeLimitMinutes: match.timeLimitMinutes,
+          timerState: snapshotTimer,
+        });
+        if (!startRes.ok) {
+          setActionError(startRes.error);
+          return;
+        }
+        activeMatchId = startRes.data.id;
+        activeMatchCode = startRes.data.matchCode;
+      }
+
+      const frameRes = await recordFrameAction({
+        matchId: activeMatchId,
+        frameNo: entryBoard,
+        breakPlayer: currentBreak,
+        winner: boardWinner,
+        coinsLeft,
+        queenCovered,
+        queenBonus,
+        player1Score,
+        player2Score,
+        timerState: snapshotTimer,
+      });
+
+      if (!frameRes.ok) {
+        setActionError(frameRes.error);
+        return;
+      }
+
+      const newRecord: BoardRecord = {
+        id: frameRes.data.frameId,
+        boardNumber: entryBoard,
+        breakPlayer: currentBreak,
+        winner: boardWinner,
+        coinsLeft,
+        queenCovered,
+        queenBonus,
+        playerAPts: player1Score,
+        playerBPts: player2Score,
+      };
+
+      setMatch((prev) => ({
+        ...prev,
+        matchId: activeMatchId,
+        matchCode: activeMatchCode,
+        dbTotalA: frameRes.data.player1Total,
+        dbTotalB: frameRes.data.player2Total,
+        frames: [...prev.frames, newRecord],
+      }));
+      setEntryBoard((prev) => Math.min(match.maxBoards, prev + 1));
+      setCoinsLeft(1);
+      setQueenCovered("none");
+    });
   };
 
   const handleUndoLastBoard = () => {
-    if (match.frames.length === 0) return;
+    if (isCompleted || match.frames.length === 0) return;
+    setActionError(null);
     const lastBoard = match.frames[match.frames.length - 1];
-    setMatch((prev) => ({
-      ...prev,
-      frames: prev.frames.slice(0, -1),
-    }));
-    setEntryBoard(lastBoard.boardNumber);
+
+    if (!match.matchId) {
+      setMatch((prev) => ({
+        ...prev,
+        frames: prev.frames.slice(0, -1),
+      }));
+      setEntryBoard(lastBoard.boardNumber);
+      return;
+    }
+
+    const snapshotTimer = match.timer.isRunning
+      ? {
+        ...match.timer,
+        remainingMs: getRemainingMs(match.timer, Date.now()),
+      }
+      : match.timer;
+
+    startTransition(async () => {
+      const undoRes = await undoLastFrameAction({
+        matchId: match.matchId!,
+        frameNo: lastBoard.boardNumber,
+        timerState: snapshotTimer,
+      });
+
+      if (!undoRes.ok) {
+        setActionError(undoRes.error);
+        return;
+      }
+
+      setMatch((prev) => ({
+        ...prev,
+        dbTotalA: undoRes.data.player1Total,
+        dbTotalB: undoRes.data.player2Total,
+        frames: prev.frames.slice(0, -1),
+      }));
+      setEntryBoard(lastBoard.boardNumber);
+    });
+  };
+
+  const handleFinishMatch = () => {
+    if (isCompleted || !match.matchId) return;
+    if (
+      !window.confirm(
+        `Finish match ${match.matchCode ?? ""} and lock final result?`
+      )
+    ) {
+      return;
+    }
+
+    setActionError(null);
+    const paused = match.timer.isRunning
+      ? pauseTimer(match.timer, Date.now())
+      : match.timer;
+
+    startTransition(async () => {
+      const finishRes = await finishDetailedMatchAction({
+        matchId: match.matchId!,
+        timerState: paused,
+      });
+
+      if (!finishRes.ok) {
+        setActionError(finishRes.error);
+        return;
+      }
+
+      setMatch((prev) => ({
+        ...prev,
+        timer: paused,
+        status: "completed",
+        winner: finishRes.data.winner,
+        dbTotalA: finishRes.data.player1Total,
+        dbTotalB: finishRes.data.player2Total,
+      }));
+    });
   };
 
   return (
@@ -224,6 +489,73 @@ export function DetailedScoreboardView() {
       />
 
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-5 px-4 pb-10 sm:px-6 lg:px-8">
+        {/* Match ID / Status bar */}
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[6px] border border-soft-neutral bg-soft-neutral/40 px-4 py-2.5">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="font-label text-xs font-bold tracking-[0.04em] text-deep-ink uppercase">
+              {match.matchCode
+                ? `Match ${match.matchCode}`
+                : "New Match (Click Match Setup or Record Board to Save)"}
+            </span>
+            {match.matchCode && (
+              <span
+                className={cn(
+                  "inline-flex rounded-full px-2.5 py-0.5 font-label text-[11px] font-bold uppercase",
+                  isCompleted
+                    ? "bg-gradient-to-b from-brand-blue to-deep-ink text-light-surface"
+                    : "border border-primary-navy/30 bg-light-surface text-primary-navy"
+                )}
+              >
+                {isCompleted ? "Completed" : "In Progress"}
+              </span>
+            )}
+          </div>
+
+          <div className="flex items-center gap-3">
+            <Link
+              href="/profile"
+              className="font-label text-xs font-semibold text-primary-navy hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-navy"
+            >
+              My Matches
+            </Link>
+            {match.matchId && !isCompleted && (
+              <button
+                type="button"
+                disabled={isPending}
+                onClick={handleFinishMatch}
+                className="cursor-pointer rounded-[4px] bg-gradient-to-b from-brand-blue to-deep-ink px-3.5 py-1.5 font-label text-xs font-bold tracking-[0.04em] text-light-surface uppercase transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-navy disabled:opacity-60"
+              >
+                Finish Match
+              </button>
+            )}
+          </div>
+        </div>
+
+        {isCompleted && (
+          <div
+            role="status"
+            className="rounded-[8px] border border-primary-navy/30 bg-gradient-to-t from-muted-slate to-soft-neutral px-5 py-4 text-center"
+          >
+            <p className="font-label text-xs font-bold tracking-[0.04em] text-primary-navy uppercase">
+              Final Match Result
+            </p>
+            <p className="mt-1 font-display text-2xl font-bold tracking-[0.03em] text-deep-ink uppercase">
+              {match.winner === "Draw"
+                ? `Match Drawn (${totalA} – ${totalB})`
+                : `Winner: ${match.winner} (${totalA} – ${totalB})`}
+            </p>
+          </div>
+        )}
+
+        {actionError && (
+          <p
+            role="alert"
+            className="rounded-[6px] border border-destructive/30 bg-destructive/10 px-4 py-2.5 font-label text-sm font-normal text-destructive"
+          >
+            {actionError}
+          </p>
+        )}
+
         {/* Zone A: Toss, break, countdown, auto-advanced board */}
         <section
           aria-label="Detailed match controls"
@@ -258,16 +590,18 @@ export function DetailedScoreboardView() {
 
               <button
                 type="button"
+                disabled={isCompleted || isPending}
                 onClick={handleToggleTimer}
-                className="min-h-10 cursor-pointer rounded-[6px] border border-primary-navy bg-gradient-to-b from-brand-blue to-deep-ink px-3.5 py-2 font-label text-xs font-bold leading-5 tracking-[0.04em] text-light-surface uppercase transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-navy sm:text-[13px]"
+                className="min-h-10 cursor-pointer rounded-[6px] border border-primary-navy bg-gradient-to-b from-brand-blue to-deep-ink px-3.5 py-2 font-label text-xs font-bold leading-5 tracking-[0.04em] text-light-surface uppercase transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-navy disabled:cursor-not-allowed disabled:opacity-60 sm:text-[13px]"
               >
                 {match.timer.isRunning ? "Pause" : "Start"}
               </button>
 
               <button
                 type="button"
+                disabled={isPending}
                 onClick={handleResetMatch}
-                className="min-h-10 cursor-pointer rounded-[6px] border border-muted-slate bg-light-surface px-3.5 py-2 font-label text-xs font-bold leading-5 tracking-[0.04em] text-deep-ink uppercase transition-colors hover:bg-soft-neutral/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-navy sm:text-[13px]"
+                className="min-h-10 cursor-pointer rounded-[6px] border border-muted-slate bg-light-surface px-3.5 py-2 font-label text-xs font-bold leading-5 tracking-[0.04em] text-deep-ink uppercase transition-colors hover:bg-soft-neutral/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-navy disabled:cursor-not-allowed disabled:opacity-60 sm:text-[13px]"
               >
                 Reset
               </button>
@@ -328,175 +662,153 @@ export function DetailedScoreboardView() {
           </h2>
 
           <div className="flex flex-col gap-1.5">
-            <p className="font-label text-xs font-bold leading-5 tracking-[0.04em] text-primary-navy uppercase sm:text-[13px]">
-              1 - Current Board
-            </p>
-            <div className="flex items-center gap-4">
-              <span className="font-display text-xl font-medium leading-7 tracking-[0.03em] text-deep-ink uppercase sm:text-2xl">
-                Board {entryBoard}
-              </span>
-              <button
-                type="button"
-                aria-label="Decrease board number"
-                disabled={entryBoard <= 1}
-                onClick={() => setEntryBoard((b) => Math.max(1, b - 1))}
-                className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-[6px] border border-muted-slate bg-light-surface font-bebas text-2xl leading-none text-deep-ink transition-colors hover:bg-soft-neutral/40 disabled:cursor-not-allowed disabled:opacity-45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-navy"
-              >
-                -
-              </button>
-              <button
-                type="button"
-                aria-label="Increase board number"
-                disabled={entryBoard >= match.maxBoards}
-                onClick={() =>
-                  setEntryBoard((b) => Math.min(match.maxBoards, b + 1))
-                }
-                className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-[6px] border border-muted-slate bg-gradient-to-b from-brand-blue to-deep-ink font-bebas text-2xl leading-none text-light-surface transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-navy"
-              >
-                +
-              </button>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-[260px_1fr]">
-            <div className="flex flex-col gap-2">
-              <p className="font-label text-xs font-bold leading-5 tracking-[0.04em] text-primary-navy uppercase sm:text-[13px]">
-                2 — Board Winner
-              </p>
-              <div className="grid grid-cols-2 gap-2">
-                {(["A", "B"] as const).map((side) => {
-                  const isSelected = boardWinner === side;
-                  return (
-                    <button
-                      key={side}
-                      type="button"
-                      aria-pressed={isSelected}
-                      onClick={() => setBoardWinner(side)}
-                      className={cn(
-                        "min-h-10 cursor-pointer rounded-[4px] border px-3 py-2 font-label text-xs font-bold leading-5 tracking-[0.04em] uppercase transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-navy sm:text-[13px]",
-                        isSelected
-                          ? "border-brand-blue bg-gradient-to-b from-brand-blue to-deep-ink text-light-surface"
-                          : "border-muted-slate bg-muted-slate text-deep-ink hover:opacity-90"
-                      )}
-                    >
-                      Player {side}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div className="flex flex-col gap-2">
-              <p className="font-label text-xs font-bold leading-5 tracking-[0.04em] text-primary-navy uppercase sm:text-[13px]">
-                Coins Left
-              </p>
-              <div className="flex flex-wrap gap-2">
-                {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((value) => {
-                  const isSelected = coinsLeft === value;
-                  return (
-                    <button
-                      key={value}
-                      type="button"
-                      aria-pressed={isSelected}
-                      onClick={() => setCoinsLeft(value)}
-                      className={cn(
-                        "inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-[4px] border font-label text-xs font-bold leading-5 uppercase transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-navy sm:text-[13px]",
-                        isSelected
-                          ? "border-brand-blue bg-gradient-to-b from-brand-blue to-deep-ink text-light-surface"
-                          : "border-muted-slate bg-muted-slate text-deep-ink hover:opacity-90"
-                      )}
-                    >
-                      {value}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-
-          <div className="flex flex-col gap-2">
-            <p className="font-label text-xs font-bold leading-5 tracking-[0.04em] text-primary-navy uppercase sm:text-[13px]">
-              3 — Queen Covered
-            </p>
-            <div className="flex flex-wrap gap-2">
+            <span className="font-label text-[11px] font-bold leading-4 text-deep-ink uppercase">
+              Board Winner
+            </span>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               {(
                 [
-                  { id: "A" as const, label: "Player A (+3)" },
-                  { id: "B" as const, label: "Player B (+3)" },
-                  { id: "none" as const, label: "None" },
+                  { side: "A" as const, label: `Player A (${match.playerAName})` },
+                  { side: "B" as const, label: `Player B (${match.playerBName})` },
                 ] as const
-              ).map((option) => {
-                const isSelected = queenCovered === option.id;
+              ).map((opt) => {
+                const isSelected = boardWinner === opt.side;
                 return (
                   <button
-                    key={option.id}
+                    key={opt.side}
                     type="button"
+                    disabled={isCompleted || isPending}
                     aria-pressed={isSelected}
-                    onClick={() => setQueenCovered(option.id)}
+                    onClick={() => setBoardWinner(opt.side)}
                     className={cn(
-                      "min-h-10 cursor-pointer rounded-[4px] border px-4 py-2 font-label text-xs font-bold leading-5 tracking-[0.04em] uppercase transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-navy sm:text-[13px]",
+                      "min-h-10.5 cursor-pointer rounded-[4px] border px-4 py-2 font-label text-xs font-bold leading-4 tracking-[0.04em] uppercase transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-navy disabled:cursor-not-allowed disabled:opacity-60 sm:text-[13px]",
                       isSelected
-                        ? "border-brand-blue bg-gradient-to-b from-brand-blue to-deep-ink text-light-surface"
-                        : "border-muted-slate bg-muted-slate text-deep-ink hover:opacity-90"
+                        ? "border-transparent bg-gradient-to-b from-brand-blue to-deep-ink text-light-surface"
+                        : "border-muted-slate bg-light-surface text-deep-ink hover:bg-soft-neutral/40"
                     )}
                   >
-                    {option.label}
+                    {opt.label}
                   </button>
                 );
               })}
             </div>
-            <p className="font-label text-xs font-normal leading-5 text-deep-ink sm:text-[13px]">
-              Rule: +0 Queen bonus once a player reaches 22+ points (or if covered
-              by the non-winning player).
-            </p>
           </div>
 
-          <button
-            type="button"
-            onClick={handleRecordBoard}
-            className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center rounded-[4px] border border-brand-blue bg-gradient-to-b from-brand-blue to-deep-ink px-5 py-2.5 font-label text-xs font-bold leading-5 tracking-[0.04em] text-light-surface uppercase transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-navy focus-visible:ring-offset-2 focus-visible:ring-offset-light-surface sm:text-[13px]"
-          >
-            Record Board {entryBoard} &amp; Update Score
-          </button>
-        </section>
+          <div className="flex flex-col gap-1.5">
+            <span className="font-label text-[11px] font-bold leading-4 text-deep-ink uppercase">
+              Opponent&apos;s Coins Left on Board
+            </span>
+            <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-9">
+              {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((num) => {
+                const isSelected = coinsLeft === num;
+                return (
+                  <button
+                    key={num}
+                    type="button"
+                    disabled={isCompleted || isPending}
+                    aria-pressed={isSelected}
+                    onClick={() => setCoinsLeft(num)}
+                    className={cn(
+                      "min-h-11 cursor-pointer rounded-[4px] border font-display text-lg font-medium leading-none tracking-[0.03em] tabular-nums transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-navy disabled:cursor-not-allowed disabled:opacity-60 sm:text-xl",
+                      isSelected
+                        ? "border-transparent bg-gradient-to-b from-brand-blue to-deep-ink text-light-surface"
+                        : "border-muted-slate bg-light-surface text-deep-ink hover:bg-soft-neutral/40"
+                    )}
+                  >
+                    {num}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
 
-        {/* Live Board-by-Board History Log */}
-        <section
-          aria-labelledby="board-history-heading"
-          className="flex flex-col gap-4 rounded-[6px] border border-muted-slate bg-light-surface p-5"
-        >
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2
-              id="board-history-heading"
-              className="font-bebas text-2xl font-normal leading-7 tracking-[0.03em] text-deep-ink uppercase"
-            >
-              Live Board-by-Board History Log
-            </h2>
+          <div className="flex flex-col gap-1.5">
+            <span className="font-label text-[11px] font-bold leading-4 text-deep-ink uppercase">
+              Queen Covered (+3 PTS if Winner &lt; 22)
+            </span>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              {(
+                [
+                  { id: "A" as const, label: "Player A" },
+                  { id: "B" as const, label: "Player B" },
+                  { id: "none" as const, label: "None / Not Covered" },
+                ] as const
+              ).map((opt) => {
+                const isSelected = queenCovered === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    disabled={isCompleted || isPending}
+                    aria-pressed={isSelected}
+                    onClick={() => setQueenCovered(opt.id)}
+                    className={cn(
+                      "min-h-10.5 cursor-pointer rounded-[4px] border px-4 py-2 font-label text-xs font-bold leading-4 tracking-[0.04em] uppercase transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-navy disabled:cursor-not-allowed disabled:opacity-60 sm:text-[13px]",
+                      isSelected
+                        ? "border-transparent bg-gradient-to-b from-brand-blue to-deep-ink text-light-surface"
+                        : "border-muted-slate bg-light-surface text-deep-ink hover:bg-soft-neutral/40"
+                    )}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-3 pt-1 sm:flex-row">
             <button
               type="button"
-              disabled={match.frames.length === 0}
+              disabled={isCompleted || isPending}
+              onClick={handleRecordBoard}
+              className="inline-flex min-h-11 flex-1 cursor-pointer items-center justify-center rounded-[4px] bg-gradient-to-b from-brand-blue to-deep-ink px-5 py-2.5 font-label text-xs font-bold leading-5 tracking-[0.04em] text-light-surface uppercase transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-navy focus-visible:ring-offset-2 focus-visible:ring-offset-light-surface disabled:cursor-not-allowed disabled:opacity-60 sm:text-[13px]"
+            >
+              {isPending ? "Saving..." : `Record Board ${entryBoard}`}
+            </button>
+
+            <button
+              type="button"
               onClick={handleUndoLastBoard}
-              className="min-h-9 cursor-pointer rounded-[4px] border border-muted-slate bg-gradient-to-b from-brand-blue to-deep-ink px-3.5 py-2 font-label text-xs font-bold leading-4 text-soft-neutral uppercase transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-navy"
+              disabled={isCompleted || match.frames.length === 0 || isPending}
+              className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-[4px] border border-muted-slate bg-light-surface px-5 py-2.5 font-label text-xs font-bold leading-5 tracking-[0.04em] text-deep-ink uppercase transition-colors hover:bg-soft-neutral/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-navy disabled:cursor-not-allowed disabled:opacity-50 sm:w-[210px] sm:text-[13px]"
             >
               Undo Last Board
             </button>
           </div>
+        </section>
 
-          <div className="w-full overflow-x-auto rounded-[4px] border border-soft-neutral bg-background">
-            <table className="w-full min-w-[600px] border-collapse text-left">
+        {/* Board-by-Board History */}
+        <section
+          aria-labelledby="board-history-heading"
+          className="overflow-hidden rounded-[6px] border border-muted-slate bg-light-surface"
+        >
+          <div className="flex flex-col gap-2 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+            <h2
+              id="board-history-heading"
+              className="font-bebas text-2xl font-normal leading-7 tracking-[0.03em] text-deep-ink uppercase"
+            >
+              Board-By-Board History
+            </h2>
+            <p className="font-label text-xs font-bold leading-4 text-primary-navy uppercase">
+              {match.frames.length} / {match.maxBoards} Boards Recorded
+            </p>
+          </div>
+
+          <div className="w-full overflow-x-auto">
+            <table className="w-full min-w-[680px] border-collapse text-left">
               <thead>
-                <tr className="h-11 bg-gradient-to-b from-brand-blue to-deep-ink">
+                <tr className="h-10 bg-gradient-to-b from-brand-blue to-deep-ink">
                   <th
                     scope="col"
                     className="px-4 text-center font-label text-[11px] font-normal leading-4 text-soft-neutral uppercase"
                   >
-                    Board
+                    Board #
                   </th>
                   <th
                     scope="col"
                     className="px-4 font-label text-[11px] font-normal leading-4 text-soft-neutral uppercase"
                   >
-                    Break (White)
+                    Break
                   </th>
                   <th
                     scope="col"

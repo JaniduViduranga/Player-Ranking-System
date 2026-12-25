@@ -1,12 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Lock, UserCheck } from "lucide-react";
+import { Lock, Play, Trash2, UserCheck } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import type { ProfileGender, UserRole } from "@/lib/auth/get-current-profile";
 import { cn } from "@/lib/utils";
+import { softDeleteMyMatchAction } from "./actions";
 
 export interface ProfileFormData {
   studentId: string;
@@ -16,10 +17,24 @@ export interface ProfileFormData {
   role: UserRole;
 }
 
+export interface MyScoreboardMatch {
+  id: string;
+  matchCode: string;
+  createdAt: string;
+  player1Name: string;
+  player2Name: string;
+  player1Total: number;
+  player2Total: number;
+  status: "in_progress" | "completed";
+  winner: string | null;
+  frames: Array<{ frameNo: number; p1: number; p2: number }>;
+}
+
 interface ProfileViewProps {
   userId: string;
   email: string;
   initialProfile: ProfileFormData | null;
+  initialMatches: MyScoreboardMatch[];
 }
 
 function getProfileErrorMessage(message: string, code?: string): string {
@@ -35,10 +50,21 @@ function getProfileErrorMessage(message: string, code?: string): string {
   return message;
 }
 
+function formatShortDate(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return iso.slice(0, 10);
+  return date.toLocaleDateString("en-GB", {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+  });
+}
+
 export function ProfileView({
   userId,
   email,
   initialProfile,
+  initialMatches,
 }: ProfileViewProps) {
   const router = useRouter();
   const [isCompleted, setIsCompleted] = useState(Boolean(initialProfile));
@@ -55,6 +81,8 @@ export function ProfileView({
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const [matches, setMatches] = useState<MyScoreboardMatch[]>(initialMatches);
+  const [isDeleting, startDeleteTransition] = useTransition();
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -99,7 +127,9 @@ export function ProfileView({
           .single();
 
         if (insertError) {
-          setError(getProfileErrorMessage(insertError.message, insertError.code));
+          setError(
+            getProfileErrorMessage(insertError.message, insertError.code)
+          );
           return;
         }
 
@@ -124,7 +154,9 @@ export function ProfileView({
           .eq("id", userId);
 
         if (updateError) {
-          setError(getProfileErrorMessage(updateError.message, updateError.code));
+          setError(
+            getProfileErrorMessage(updateError.message, updateError.code)
+          );
           return;
         }
 
@@ -142,6 +174,27 @@ export function ProfileView({
     }
   };
 
+  const handleDeleteMatch = (match: MyScoreboardMatch) => {
+    if (
+      !window.confirm(
+        `Delete saved match ${match.matchCode} (${match.player1Name} vs ${match.player2Name})?`
+      )
+    ) {
+      return;
+    }
+
+    setError(null);
+    startDeleteTransition(async () => {
+      const res = await softDeleteMyMatchAction(match.id);
+      if (!res.ok) {
+        setError(res.error);
+        return;
+      }
+      setMatches((prev) => prev.filter((m) => m.id !== match.id));
+      setStatusMessage(`Deleted ${match.matchCode} from your matches.`);
+    });
+  };
+
   return (
     <main className="w-full bg-light-surface text-deep-ink">
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-8 sm:px-6 lg:px-8">
@@ -151,7 +204,7 @@ export function ProfileView({
           </h1>
           <p className="font-label text-sm font-normal text-primary-navy">
             {isCompleted
-              ? "Manage your university carrom profile and access your Detailed Scoreboard."
+              ? "Manage your university carrom profile and view your saved scoreboard matches."
               : "Complete your student details to finish registration before using logged-in features."}
           </p>
         </header>
@@ -165,7 +218,7 @@ export function ProfileView({
           </p>
         )}
 
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.15fr_0.85fr]">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.05fr_0.95fr]">
           <section
             aria-labelledby="profile-form-heading"
             className="rounded-xl border border-soft-neutral bg-background p-6 shadow-xs"
@@ -314,7 +367,7 @@ export function ProfileView({
             <section className="flex flex-col gap-3 rounded-xl border border-soft-neutral bg-background p-6 shadow-xs">
               <div className="flex items-center justify-between gap-2">
                 <h2 className="font-display text-lg font-semibold tracking-tight text-deep-ink">
-                  My Judged Matches
+                  My Matches
                 </h2>
                 {isCompleted && (
                   <Link
@@ -327,18 +380,95 @@ export function ProfileView({
               </div>
 
               <p className="font-label text-xs font-normal text-primary-navy">
-                Only you can view or delete your saved Detailed Scoreboard
-                matches (never affects team rankings).
+                Only you can view, resume, or delete your saved Detailed
+                Scoreboard matches (never affects team rankings).
               </p>
 
-              <div className="rounded-lg border border-soft-neutral bg-light-surface p-5 text-center">
-                <p className="font-label text-sm font-medium text-deep-ink">
-                  No saved matches yet
-                </p>
-                <p className="mt-1 font-label text-xs font-normal text-primary-navy">
-                  Matches you save in Detailed ICF Scoreboard will appear here.
-                </p>
-              </div>
+              {matches.length === 0 ? (
+                <div className="rounded-lg border border-soft-neutral bg-light-surface p-5 text-center">
+                  <p className="font-label text-sm font-medium text-deep-ink">
+                    No saved matches yet
+                  </p>
+                  <p className="mt-1 font-label text-xs font-normal text-primary-navy">
+                    Matches you start in Detailed ICF Scoreboard will appear
+                    here.
+                  </p>
+                </div>
+              ) : (
+                <ul className="flex flex-col gap-3">
+                  {matches.map((match) => (
+                    <li
+                      key={match.id}
+                      className="flex flex-col gap-2.5 rounded-lg border border-soft-neutral bg-light-surface px-4 py-3.5"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="font-label text-xs font-bold text-primary-navy tabular-nums">
+                              {match.matchCode}
+                            </span>
+                            <span className="font-label text-xs font-normal text-primary-navy/80">
+                              {formatShortDate(match.createdAt)}
+                            </span>
+                            <span
+                              className={cn(
+                                "inline-flex rounded-full px-2 py-0.5 font-label text-[10px] font-bold uppercase",
+                                match.status === "completed"
+                                  ? "bg-gradient-to-b from-brand-blue to-deep-ink text-light-surface"
+                                  : "border border-primary-navy/30 bg-background text-primary-navy"
+                              )}
+                            >
+                              {match.status === "completed"
+                                ? "Completed"
+                                : "In Progress"}
+                            </span>
+                          </div>
+
+                          <p className="mt-1 font-label text-sm font-semibold text-deep-ink">
+                            {match.player1Name} ({match.player1Total}) vs{" "}
+                            {match.player2Name} ({match.player2Total})
+                          </p>
+
+                          <p className="font-label text-xs font-normal text-primary-navy">
+                            {match.frames.length} board
+                            {match.frames.length === 1 ? "" : "s"}
+                            {match.frames.length > 0 &&
+                              ` (${match.frames
+                                .map((f) => `B${f.frameNo}: ${f.p1}-${f.p2}`)
+                                .join(", ")})`}
+                          </p>
+
+                          {match.status === "completed" && match.winner && (
+                            <p className="mt-0.5 font-label text-xs font-semibold text-deep-ink">
+                              Winner: {match.winner}
+                            </p>
+                          )}
+                        </div>
+
+                        <button
+                          type="button"
+                          disabled={isDeleting}
+                          aria-label={`Delete match ${match.matchCode}`}
+                          onClick={() => handleDeleteMatch(match)}
+                          className="inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md border border-soft-neutral bg-background text-primary-navy transition-colors hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-navy disabled:opacity-50"
+                        >
+                          <Trash2 className="size-4" aria-hidden="true" />
+                        </button>
+                      </div>
+
+                      {match.status === "in_progress" && (
+                        <Link
+                          href={`/scoreboard/detailed?matchId=${match.id}`}
+                          className="inline-flex min-h-9 w-fit items-center gap-1.5 rounded-md bg-gradient-to-b from-brand-blue to-deep-ink px-3 py-1.5 font-label text-xs font-bold tracking-[0.04em] text-light-surface uppercase transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-navy"
+                        >
+                          <Play className="size-3" aria-hidden="true" />
+                          <span>Resume Match</span>
+                        </Link>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              )}
             </section>
 
             {role === "admin" && (
