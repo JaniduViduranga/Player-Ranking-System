@@ -2,103 +2,65 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Lock, Trash2, UserCheck } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { Lock, UserCheck } from "lucide-react";
+import { createClient } from "@/lib/supabase/client";
+import type { ProfileGender, UserRole } from "@/lib/auth/get-current-profile";
 import { cn } from "@/lib/utils";
 
-type StudentGender = "boys" | "girls";
-
-interface StudentProfile {
+export interface ProfileFormData {
   studentId: string;
   name: string;
-  gender: StudentGender;
+  gender: ProfileGender;
   batch: string;
+  role: UserRole;
+}
+
+interface ProfileViewProps {
+  userId: string;
   email: string;
-  isCompleted: boolean;
+  initialProfile: ProfileFormData | null;
 }
 
-interface SavedScoreboardMatch {
-  id: string;
-  date: string;
-  playerA: string;
-  playerB: string;
-  totalA: number;
-  totalB: number;
-  winner: string;
+function getProfileErrorMessage(message: string, code?: string): string {
+  const lower = message.toLowerCase();
+  if (
+    code === "23505" ||
+    lower.includes("student_id") ||
+    lower.includes("duplicate key") ||
+    lower.includes("unique")
+  ) {
+    return "This Student ID is already registered to another account. Please check your ID or contact a team official.";
+  }
+  return message;
 }
 
-const INITIAL_PROFILE: StudentProfile = {
-  studentId: "21APC5012",
-  name: "Kavindu Perera",
-  gender: "boys",
-  batch: "2021/2022",
-  email: "kavindu.perera@std.sab.ac.lk",
-  isCompleted: true,
-};
-
-const INITIAL_SAVED_MATCHES: readonly SavedScoreboardMatch[] = [
-  {
-    id: "SB-0004",
-    date: "2026-11-28",
-    playerA: "Kavindu Perera",
-    playerB: "Dinuka Jayasinghe",
-    totalA: 25,
-    totalB: 16,
-    winner: "Kavindu Perera",
-  },
-  {
-    id: "SB-0003",
-    date: "2026-11-21",
-    playerA: "Malith Fernando",
-    playerB: "Chamod Wijesinha",
-    totalA: 21,
-    totalB: 25,
-    winner: "Chamod Wijesinha",
-  },
-];
-
-export function ProfileView() {
-  const [profile, setProfile] = useState<StudentProfile>(INITIAL_PROFILE);
+export function ProfileView({
+  userId,
+  email,
+  initialProfile,
+}: ProfileViewProps) {
+  const router = useRouter();
+  const [isCompleted, setIsCompleted] = useState(Boolean(initialProfile));
+  const [studentId, setStudentId] = useState(initialProfile?.studentId ?? "");
   const [studentIdInput, setStudentIdInput] = useState(
-    INITIAL_PROFILE.studentId
+    initialProfile?.studentId ?? ""
   );
-  const [nameInput, setNameInput] = useState(INITIAL_PROFILE.name);
-  const [genderInput, setGenderInput] = useState<StudentGender>(
-    INITIAL_PROFILE.gender
+  const [nameInput, setNameInput] = useState(initialProfile?.name ?? "");
+  const [genderInput, setGenderInput] = useState<ProfileGender>(
+    initialProfile?.gender ?? "boy"
   );
-  const [batchInput, setBatchInput] = useState(INITIAL_PROFILE.batch);
+  const [batchInput, setBatchInput] = useState(initialProfile?.batch ?? "");
+  const [role] = useState<UserRole>(initialProfile?.role ?? "user");
+  const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
 
-  const [savedMatches, setSavedMatches] = useState<SavedScoreboardMatch[]>(
-    () => [...INITIAL_SAVED_MATCHES]
-  );
-
-  const handleToggleRegistrationMode = () => {
-    if (profile.isCompleted) {
-      setProfile((prev) => ({ ...prev, isCompleted: false, studentId: "" }));
-      setStudentIdInput("");
-      setNameInput("");
-      setBatchInput("");
-      setError(null);
-      setStatusMessage(
-        "Previewing first-time registration (Step 2 after Google sign-in)."
-      );
-    } else {
-      setProfile(INITIAL_PROFILE);
-      setStudentIdInput(INITIAL_PROFILE.studentId);
-      setNameInput(INITIAL_PROFILE.name);
-      setGenderInput(INITIAL_PROFILE.gender);
-      setBatchInput(INITIAL_PROFILE.batch);
-      setError(null);
-      setStatusMessage("Switched back to completed profile view.");
-    }
-  };
-
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const trimmedId = (
-      profile.isCompleted ? profile.studentId : studentIdInput
-    ).trim();
+    const trimmedId = (isCompleted ? studentId : studentIdInput)
+      .trim()
+      .toUpperCase();
     const trimmedName = nameInput.trim();
     const trimmedBatch = batchInput.trim();
 
@@ -115,68 +77,84 @@ export function ProfileView() {
       return;
     }
 
+    setIsSaving(true);
     setError(null);
-    setProfile((prev) => ({
-      ...prev,
-      studentId: trimmedId.toUpperCase(),
-      name: trimmedName,
-      gender: genderInput,
-      batch: trimmedBatch,
-      isCompleted: true,
-    }));
-    setStudentIdInput(trimmedId.toUpperCase());
-    setStatusMessage(
-      profile.isCompleted
-        ? "Profile details updated (preview mode)."
-        : "Registration completed. Your Student ID is now locked."
-    );
-  };
+    setStatusMessage(null);
 
-  const handleDeleteSavedMatch = (match: SavedScoreboardMatch) => {
-    if (
-      !window.confirm(
-        `Delete saved scoreboard match ${match.id} (${match.playerA} vs ${match.playerB})?`
-      )
-    ) {
-      return;
+    try {
+      const supabase = createClient();
+
+      if (!isCompleted) {
+        const { data, error: insertError } = await supabase
+          .from("profiles")
+          .insert({
+            id: userId,
+            student_id: trimmedId,
+            full_name: trimmedName,
+            gender: genderInput,
+            batch: trimmedBatch,
+            role: "user",
+          })
+          .select("student_id, full_name, gender, batch")
+          .single();
+
+        if (insertError) {
+          setError(getProfileErrorMessage(insertError.message, insertError.code));
+          return;
+        }
+
+        setStudentId(data.student_id);
+        setStudentIdInput(data.student_id);
+        setNameInput(data.full_name);
+        setGenderInput(data.gender === "girl" ? "girl" : "boy");
+        setBatchInput(data.batch);
+        setIsCompleted(true);
+        setStatusMessage(
+          "Registration completed. Your Student ID is now locked."
+        );
+        router.refresh();
+      } else {
+        const { error: updateError } = await supabase
+          .from("profiles")
+          .update({
+            full_name: trimmedName,
+            gender: genderInput,
+            batch: trimmedBatch,
+          })
+          .eq("id", userId);
+
+        if (updateError) {
+          setError(getProfileErrorMessage(updateError.message, updateError.code));
+          return;
+        }
+
+        setStatusMessage("Profile details updated.");
+        router.refresh();
+      }
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Unable to save your profile. Please try again."
+      );
+    } finally {
+      setIsSaving(false);
     }
-    setSavedMatches((prev) => prev.filter((m) => m.id !== match.id));
-    setStatusMessage(`Deleted ${match.id} from your judged match history.`);
   };
 
   return (
     <main className="w-full bg-light-surface text-deep-ink">
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-8 sm:px-6 lg:px-8">
-        {/* Header */}
-        <header className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-          <div className="flex flex-col gap-1">
-            <h1 className="font-display text-2xl font-semibold tracking-tight text-deep-ink sm:text-3xl">
-              {profile.isCompleted
-                ? "Student Profile"
-                : "Complete Your Profile"}
-            </h1>
-            <p className="font-label text-sm font-normal text-primary-navy">
-              {profile.isCompleted
-                ? "Manage your university carrom profile and view your saved scoreboard matches."
-                : "One more step after Google sign-in before accessing Detailed Scoreboard."}
-            </p>
-          </div>
-
-          <button
-            type="button"
-            onClick={handleToggleRegistrationMode}
-            className="w-full cursor-pointer rounded-lg border border-soft-neutral bg-background px-3.5 py-2 font-label text-xs font-medium text-primary-navy shadow-xs transition-colors hover:bg-soft-neutral/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-navy sm:w-auto"
-          >
-            {profile.isCompleted
-              ? "Preview First-Time Setup"
-              : "Preview Existing Profile"}
-          </button>
+        <header className="flex flex-col gap-1">
+          <h1 className="font-display text-2xl font-semibold tracking-tight text-deep-ink sm:text-3xl">
+            {isCompleted ? "Student Profile" : "Complete Your Profile"}
+          </h1>
+          <p className="font-label text-sm font-normal text-primary-navy">
+            {isCompleted
+              ? "Manage your university carrom profile and access your Detailed Scoreboard."
+              : "Complete your student details to finish registration before using logged-in features."}
+          </p>
         </header>
-
-        <p className="rounded-lg border border-soft-neutral bg-background px-4 py-2.5 font-label text-xs font-normal text-primary-navy shadow-xs">
-          Preview mode — Google Auth and Supabase profile persistence (`profiles`
-          table + RLS) will be wired when authentication is connected.
-        </p>
 
         {statusMessage && (
           <p
@@ -188,7 +166,6 @@ export function ProfileView() {
         )}
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.15fr_0.85fr]">
-          {/* Profile Form (FR-1.3, FR-1.4, FR-1.5) */}
           <section
             aria-labelledby="profile-form-heading"
             className="rounded-xl border border-soft-neutral bg-background p-6 shadow-xs"
@@ -206,7 +183,7 @@ export function ProfileView() {
                     Student Details
                   </h2>
                   <p className="font-label text-xs font-normal text-primary-navy">
-                    Signed in as {profile.email}
+                    Signed in as {email}
                   </p>
                 </div>
               </div>
@@ -216,7 +193,7 @@ export function ProfileView() {
               <label className="flex flex-col gap-1.5">
                 <span className="inline-flex items-center gap-1.5 font-label text-xs font-medium text-deep-ink">
                   <span>University Student ID</span>
-                  {profile.isCompleted && (
+                  {isCompleted && (
                     <Lock
                       className="size-3.5 text-primary-navy"
                       aria-hidden="true"
@@ -225,21 +202,21 @@ export function ProfileView() {
                 </span>
                 <input
                   type="text"
-                  value={profile.isCompleted ? profile.studentId : studentIdInput}
+                  value={isCompleted ? studentId : studentIdInput}
                   onChange={(e) => setStudentIdInput(e.target.value)}
-                  disabled={profile.isCompleted}
-                  readOnly={profile.isCompleted}
+                  disabled={isCompleted || isSaving}
+                  readOnly={isCompleted}
                   placeholder="e.g. 21APC5012"
                   maxLength={20}
                   className={cn(
                     "min-h-10.5 rounded-lg border border-soft-neutral px-3 py-2 font-label text-sm font-medium uppercase focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-navy",
-                    profile.isCompleted
+                    isCompleted
                       ? "cursor-not-allowed bg-soft-neutral/50 text-primary-navy"
                       : "bg-light-surface text-deep-ink placeholder:normal-case placeholder:text-primary-navy/60"
                   )}
                 />
                 <span className="font-label text-xs font-normal text-primary-navy">
-                  {profile.isCompleted
+                  {isCompleted
                     ? "Student ID is unique and cannot be edited after registration."
                     : "Enter carefully — your Student ID cannot be changed once saved."}
                 </span>
@@ -253,6 +230,7 @@ export function ProfileView() {
                   type="text"
                   value={nameInput}
                   onChange={(e) => setNameInput(e.target.value)}
+                  disabled={isSaving}
                   placeholder="Enter your full name"
                   maxLength={80}
                   className="min-h-10.5 rounded-lg border border-soft-neutral bg-light-surface px-3 py-2 font-label text-sm font-normal text-deep-ink placeholder:text-primary-navy/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-navy"
@@ -267,8 +245,8 @@ export function ProfileView() {
                   <div className="grid grid-cols-2 gap-2">
                     {(
                       [
-                        { id: "boys" as const, label: "Boys" },
-                        { id: "girls" as const, label: "Girls" },
+                        { id: "boy" as const, label: "Boys" },
+                        { id: "girl" as const, label: "Girls" },
                       ] as const
                     ).map((opt) => {
                       const isSelected = genderInput === opt.id;
@@ -276,10 +254,11 @@ export function ProfileView() {
                         <button
                           key={opt.id}
                           type="button"
+                          disabled={isSaving}
                           aria-pressed={isSelected}
                           onClick={() => setGenderInput(opt.id)}
                           className={cn(
-                            "min-h-10.5 cursor-pointer rounded-lg border px-3 py-2 font-label text-sm font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-navy",
+                            "min-h-10.5 cursor-pointer rounded-lg border px-3 py-2 font-label text-sm font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-navy disabled:cursor-not-allowed disabled:opacity-60",
                             isSelected
                               ? "border-transparent bg-gradient-to-b from-brand-blue to-deep-ink text-light-surface"
                               : "border-soft-neutral bg-light-surface text-deep-ink hover:bg-soft-neutral/40"
@@ -300,6 +279,7 @@ export function ProfileView() {
                     type="text"
                     value={batchInput}
                     onChange={(e) => setBatchInput(e.target.value)}
+                    disabled={isSaving}
                     placeholder="e.g. 2021/2022"
                     maxLength={20}
                     className="min-h-10.5 rounded-lg border border-soft-neutral bg-light-surface px-3 py-2 font-label text-sm font-normal text-deep-ink placeholder:text-primary-navy/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-navy"
@@ -318,26 +298,32 @@ export function ProfileView() {
 
               <button
                 type="submit"
-                className="mt-1 inline-flex min-h-11 w-full cursor-pointer items-center justify-center rounded-lg bg-gradient-to-b from-brand-blue to-deep-ink px-5 py-2.5 font-label text-sm font-medium text-light-surface transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-navy focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                disabled={isSaving}
+                className="mt-1 inline-flex min-h-11 w-full cursor-pointer items-center justify-center rounded-lg bg-gradient-to-b from-brand-blue to-deep-ink px-5 py-2.5 font-label text-sm font-medium text-light-surface transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-navy focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-60"
               >
-                {profile.isCompleted ? "Save Changes" : "Complete Registration"}
+                {isSaving
+                  ? "Saving..."
+                  : isCompleted
+                    ? "Save Changes"
+                    : "Complete Registration"}
               </button>
             </form>
           </section>
 
-          {/* Saved Detailed Scoreboard Matches & Quick Links */}
           <aside className="flex flex-col gap-5">
             <section className="flex flex-col gap-3 rounded-xl border border-soft-neutral bg-background p-6 shadow-xs">
               <div className="flex items-center justify-between gap-2">
                 <h2 className="font-display text-lg font-semibold tracking-tight text-deep-ink">
                   My Judged Matches
                 </h2>
-                <Link
-                  href="/scoreboard/detailed"
-                  className="font-label text-xs font-medium text-primary-navy hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-navy"
-                >
-                  Open Detailed Scoreboard
-                </Link>
+                {isCompleted && (
+                  <Link
+                    href="/scoreboard/detailed"
+                    className="font-label text-xs font-medium text-primary-navy hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-navy"
+                  >
+                    Open Detailed Scoreboard
+                  </Link>
+                )}
               </div>
 
               <p className="font-label text-xs font-normal text-primary-navy">
@@ -345,71 +331,34 @@ export function ProfileView() {
                 matches (never affects team rankings).
               </p>
 
-              {savedMatches.length === 0 ? (
-                <div className="rounded-lg border border-soft-neutral bg-light-surface p-5 text-center">
-                  <p className="font-label text-sm font-medium text-deep-ink">
-                    No saved matches yet
-                  </p>
-                  <p className="mt-1 font-label text-xs font-normal text-primary-navy">
-                    Matches you judge in Detailed ICF Scoreboard will appear
-                    here.
-                  </p>
-                </div>
-              ) : (
-                <ul className="flex flex-col gap-2.5">
-                  {savedMatches.map((match) => (
-                    <li
-                      key={match.id}
-                      className="flex items-center justify-between gap-3 rounded-lg border border-soft-neutral bg-light-surface px-4 py-3"
-                    >
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-2">
-                          <span className="font-label text-xs font-semibold text-primary-navy tabular-nums">
-                            {match.id}
-                          </span>
-                          <span className="font-label text-xs font-normal text-primary-navy/80">
-                            {match.date}
-                          </span>
-                        </div>
-                        <p className="truncate font-label text-sm font-medium text-deep-ink">
-                          {match.playerA} ({match.totalA}) vs {match.playerB} (
-                          {match.totalB})
-                        </p>
-                        <p className="font-label text-xs font-normal text-primary-navy">
-                          Winner: {match.winner}
-                        </p>
-                      </div>
-
-                      <button
-                        type="button"
-                        aria-label={`Delete match ${match.id}`}
-                        onClick={() => handleDeleteSavedMatch(match)}
-                        className="inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md border border-soft-neutral bg-background text-primary-navy transition-colors hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-navy"
-                      >
-                        <Trash2 className="size-4" aria-hidden="true" />
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
-
-            <section className="flex items-center justify-between gap-3 rounded-xl border border-soft-neutral bg-background px-5 py-4 shadow-xs">
-              <div>
+              <div className="rounded-lg border border-soft-neutral bg-light-surface p-5 text-center">
                 <p className="font-label text-sm font-medium text-deep-ink">
-                  Team Official?
+                  No saved matches yet
                 </p>
-                <p className="font-label text-xs font-normal text-primary-navy">
-                  Access player &amp; match management.
+                <p className="mt-1 font-label text-xs font-normal text-primary-navy">
+                  Matches you save in Detailed ICF Scoreboard will appear here.
                 </p>
               </div>
-              <Link
-                href="/login"
-                className="rounded-lg border border-soft-neutral bg-light-surface px-3.5 py-2 font-label text-xs font-medium text-deep-ink whitespace-nowrap transition-colors hover:bg-soft-neutral/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-navy"
-              >
-                Admin Login
-              </Link>
             </section>
+
+            {role === "admin" && (
+              <section className="flex items-center justify-between gap-3 rounded-xl border border-soft-neutral bg-background px-5 py-4 shadow-xs">
+                <div>
+                  <p className="font-label text-sm font-medium text-deep-ink">
+                    Admin Portal
+                  </p>
+                  <p className="font-label text-xs font-normal text-primary-navy">
+                    Manage squad players, ranking matches, and notices.
+                  </p>
+                </div>
+                <Link
+                  href="/admin"
+                  className="rounded-lg border border-soft-neutral bg-light-surface px-3.5 py-2 font-label text-xs font-medium text-deep-ink whitespace-nowrap transition-colors hover:bg-soft-neutral/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-navy"
+                >
+                  Open Admin
+                </Link>
+              </section>
+            )}
           </aside>
         </div>
       </div>

@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { ArrowUpDown } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { getMockTopList } from "./mock-rankings";
+import { getTopList } from "./sorting";
 import type { Gender, PlayerRankingRow, SortKey } from "./types";
 
 interface RankingsViewProps {
@@ -47,7 +47,7 @@ export function RankingsView({ rows, errorMessage = null }: RankingsViewProps) {
   const [sortKey, setSortKey] = useState<SortKey>("points");
 
   const visibleRows = useMemo(
-    () => getMockTopList(rows, gender, sortKey),
+    () => getTopList(rows, gender, sortKey),
     [rows, gender, sortKey]
   );
 
@@ -291,6 +291,9 @@ export function RankingsView({ rows, errorMessage = null }: RankingsViewProps) {
                 </tbody>
               </table>
               </div>
+              <p className="font-label text-xs font-normal text-primary-navy">
+                Rank is based on official points, then score difference.
+              </p>
             </div>
           )}
         </section>

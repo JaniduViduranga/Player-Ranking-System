@@ -1,15 +1,28 @@
 export type Division = "boys" | "girls";
+export type GenderCode = "boy" | "girl";
 
 export interface RosterPlayer {
   id: string;
-  name: string;
-  studentIdOrFaculty: string;
-  division: Division;
+  profileId: string;
+  studentId: string;
+  fullName: string;
+  gender: GenderCode;
+  batch: string;
   isActive: boolean;
+}
+
+export interface RegisteredProfileMatch {
+  id: string;
+  studentId: string;
+  fullName: string;
+  gender: GenderCode;
+  batch: string;
+  alreadyPlayer: boolean;
 }
 
 export interface OfficialMatchRecord {
   id: string;
+  matchCode: string;
   date: string;
   division: Division;
   player1Id: string;

@@ -12,7 +12,7 @@ interface PointAward {
   spanFull?: boolean;
 }
 
-// Static placeholder figures matching the Figma frame until Supabase data is wired.
+// Static placeholder figures for squad counts until home stats query is wired.
 const SQUAD_STATS: readonly SquadStat[] = [
   {
     label: "Active Squad Players",
@@ -24,11 +24,6 @@ const SQUAD_STATS: readonly SquadStat[] = [
     value: "20",
     caption: "Awaiting match data",
   },
-  {
-    label: "Inter-University Games Countdown",
-    value: "365",
-    caption: "Date not provided",
-  },
 ];
 
 // Matches AGENTS.md §6 & FR-4.10: missed weekly matches are ignored (no Absent tile).
@@ -38,7 +33,51 @@ const POINT_AWARDS: readonly PointAward[] = [
   { label: "Loss = +1 PT", spanFull: true },
 ];
 
-export function HomePage() {
+export interface HomeNoticeData {
+  sessionAt: string;
+  venue: string;
+  tournamentDate: string | null;
+}
+
+interface HomePageProps {
+  notice?: HomeNoticeData;
+}
+
+function formatTournamentCaption(isoDate: string): string {
+  const parts = isoDate.split("-");
+  if (parts.length !== 3) return isoDate;
+  return `Target: ${parts[2]}/${parts[1]}/${parts[0]}`;
+}
+
+function getCountdownDays(isoDate: string | null): string {
+  if (!isoDate) return "365";
+  const target = new Date(`${isoDate}T00:00:00`);
+  if (Number.isNaN(target.getTime())) return "365";
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const diffDays = Math.ceil(
+    (target.getTime() - today.getTime()) / (1000 * 60 * 60 * 24)
+  );
+  return String(Math.max(0, diffDays));
+}
+
+export function HomePage({
+  notice = {
+    sessionAt: "Saturday, 9:00 AM",
+    venue: "Carrom Room",
+    tournamentDate: null,
+  },
+}: HomePageProps) {
+  const squadStats: readonly SquadStat[] = [
+    ...SQUAD_STATS,
+    {
+      label: "Inter-University Games Countdown",
+      value: getCountdownDays(notice.tournamentDate),
+      caption: notice.tournamentDate
+        ? formatTournamentCaption(notice.tournamentDate)
+        : "Date not provided",
+    },
+  ];
   return (
     <main className="w-full bg-light-surface text-deep-ink">
       {/* Hero section */}
@@ -107,14 +146,14 @@ export function HomePage() {
               Next Ranking Match Day:
             </p>
             <p className="font-display text-xl font-normal leading-7 tracking-[0.03em] text-light-surface uppercase sm:text-2xl">
-              Saturday, 9:00 AM
+              {notice.sessionAt}
             </p>
             <p className="font-label text-sm font-normal leading-5 text-light-surface">
-              Carrom Room
+              {notice.venue}
             </p>
           </article>
 
-          {SQUAD_STATS.map((stat) => (
+          {squadStats.map((stat) => (
             <article
               key={stat.label}
               className="flex min-h-[132px] flex-col justify-center gap-1.5 overflow-hidden rounded-[8px] bg-gradient-to-t from-muted-slate to-soft-neutral px-5 py-4 text-deep-ink"

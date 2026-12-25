@@ -224,11 +224,6 @@ export function DetailedScoreboardView() {
       />
 
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-5 px-4 pb-10 sm:px-6 lg:px-8">
-        <p className="rounded-[6px] border border-soft-neutral bg-soft-neutral/50 px-3.5 py-2 font-label text-xs font-normal leading-5 text-primary-navy">
-          Preview mode — Sign-in and account match saving (SB-xxxx) will be
-          enabled once authentication and database setup are connected.
-        </p>
-
         {/* Zone A: Toss, break, countdown, auto-advanced board */}
         <section
           aria-label="Detailed match controls"

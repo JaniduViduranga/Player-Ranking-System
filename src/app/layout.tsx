@@ -1,7 +1,9 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Bebas_Neue, Poppins, Roboto } from "next/font/google";
 import { Footer } from "../components/layout/Footer";
 import { Navbar } from "../components/layout/Navbar";
+import { getCurrentProfile } from "@/lib/auth/get-current-profile";
 import "./globals.css";
 
 const poppins = Poppins({
@@ -28,6 +30,11 @@ export const metadata: Metadata = {
     "Sabaragamuwa University carrom team rankings and scoreboard portal.",
 };
 
+async function NavbarWithAuth() {
+  const { user, role } = await getCurrentProfile();
+  return <Navbar isAuthenticated={Boolean(user)} isAdmin={role === "admin"} />;
+}
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
@@ -35,7 +42,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${poppins.variable} ${roboto.variable} ${bebasNeue.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <Navbar />
+        <Suspense fallback={<Navbar />}>
+          <NavbarWithAuth />
+        </Suspense>
         <div className="flex-1">{children}</div>
         <Footer />
       </body>
