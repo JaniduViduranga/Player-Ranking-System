@@ -1,36 +1,53 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Sabra Carrom Portal
 
-## Getting Started
+Official web portal for the Sabaragamuwa University of Sri Lanka carrom team.
 
-First, run the development server:
+- **Public pages**: Home (live match-day notice & tournament countdown), Rankings (Boys' and Girls' current-season standings), Simple Scoreboard (browser-only, survives refresh), About.
+- **Logged-in pages** (Google Sign-In + Student Profile): Student Profile, Detailed ICF Scoreboard (frame-by-frame scoring, persistent timer, resume & saved match history).
+- **Admin portal** (`profiles.role = 'admin'`): Manage squad players via Student ID lookup, record/edit/soft-delete ranking matches, edit the Home match-day notice, and start new seasons.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Tech Stack
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- **Framework**: Next.js (App Router), React, TypeScript (strict mode)
+- **Styling**: Tailwind CSS + shadcn/ui
+- **Backend / Database**: Supabase (PostgreSQL, Google OAuth, Row Level Security)
+- **Hosting**: Vercel (App) & Supabase (Database)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Running Locally
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. **Install dependencies**:
+   ```bash
+   npm install
+   ```
 
-## Learn More
+2. **Configure environment variables**:
+   Create a `.env.local` file in the project root with the following variable names (from your Supabase project settings):
+   - `NEXT_PUBLIC_SUPABASE_URL`
+   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
 
-To learn more about Next.js, take a look at the following resources:
+   > Never commit `.env.local` and never expose the Supabase `service_role` key in browser code.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+3. **Start the development server**:
+   ```bash
+   npm run dev
+   ```
+   Open [http://localhost:3000](http://localhost:3000).
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+4. **Lint and production build**:
+   ```bash
+   npm run lint
+   npm run build
+   ```
 
-## Deploy on Vercel
+## Database Setup (Supabase)
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. Create a new Supabase project and open **SQL Editor**.
+2. Run [docs/schema_v3.sql](file:///docs/schema_v3.sql) to create all tables, sequences, views (`player_stats`, `scoreboard_match_totals`), functions (`is_admin`, `start_new_season`), triggers, and Row Level Security (RLS) policies.
+3. In **Authentication > Providers**, enable **Google** and add your local/production callback URL (`http://localhost:3000/auth/callback` and `https://<your-domain>/auth/callback`) to **Authentication > URL Configuration > Redirect URLs**.
+4. **Promote the first Admin**:
+   - Sign in once through `/login` with Google and complete your profile on `/profile`.
+   - In the Supabase SQL Editor, run:
+     ```sql
+     update public.profiles set role = 'admin' where student_id = 'YOUR_STUDENT_ID';
+     ```
+5. *(Optional, development only)* See [supabase/seed.sql](file:///supabase/seed.sql) for instructions on seeding sample squad players and ranking matches. **Never run seed data in production.**
