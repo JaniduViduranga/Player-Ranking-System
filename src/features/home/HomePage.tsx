@@ -58,16 +58,16 @@ export function HomePage() {
               match to the live ICF scoreboard.
             </p>
 
-            <div className="mt-1 flex flex-wrap gap-3">
+            <div className="mt-1 flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:flex-wrap">
               <Link
                 href="/rankings"
-                className="inline-flex min-h-11 items-center justify-center rounded-[4px] bg-gradient-to-b from-brand-blue to-deep-ink px-5 py-2.5 font-label text-xs font-bold leading-5 tracking-[0.04em] text-light-surface uppercase whitespace-nowrap transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-navy focus-visible:ring-offset-2 focus-visible:ring-offset-light-surface sm:text-[13px]"
+                className="inline-flex min-h-11 w-full items-center justify-center rounded-[4px] bg-gradient-to-b from-brand-blue to-deep-ink px-5 py-2.5 font-label text-xs font-bold leading-5 tracking-[0.04em] text-light-surface uppercase whitespace-nowrap transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-navy focus-visible:ring-offset-2 focus-visible:ring-offset-light-surface sm:w-auto sm:text-[13px]"
               >
                 View Squad Rankings
               </Link>
               <Link
                 href="/scoreboard/simple"
-                className="inline-flex min-h-11 items-center justify-center rounded-[4px] border border-primary-navy bg-light-surface px-5 py-2.5 font-label text-xs font-bold leading-5 tracking-[0.04em] text-primary-navy uppercase whitespace-nowrap transition-colors hover:bg-soft-neutral/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-navy focus-visible:ring-offset-2 focus-visible:ring-offset-light-surface sm:text-[13px]"
+                className="inline-flex min-h-11 w-full items-center justify-center rounded-[4px] border border-primary-navy bg-light-surface px-5 py-2.5 font-label text-xs font-bold leading-5 tracking-[0.04em] text-primary-navy uppercase whitespace-nowrap transition-colors hover:bg-soft-neutral/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-navy focus-visible:ring-offset-2 focus-visible:ring-offset-light-surface sm:w-auto sm:text-[13px]"
               >
                 Launch Live Scoreboard
               </Link>

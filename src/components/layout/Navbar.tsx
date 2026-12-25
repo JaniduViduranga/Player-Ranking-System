@@ -4,7 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X } from "lucide-react";
+import { Menu, User, X } from "lucide-react";
 import { cn } from "cn";
 
 interface NavItem {
@@ -41,7 +41,7 @@ export function Navbar() {
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           <Link
             href="/"
-            className="flex shrink-0 items-center gap-3 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-surface focus-visible:ring-offset-2 focus-visible:ring-offset-deep-ink"
+            className="flex min-w-0 shrink items-center gap-3 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-surface focus-visible:ring-offset-2 focus-visible:ring-offset-deep-ink"
           >
             <Image
               src="/images/sabra-carrom-logo.png"
@@ -51,7 +51,7 @@ export function Navbar() {
               className="size-9 shrink-0 object-contain"
               priority
             />
-            <span className="font-display text-base font-extrabold leading-6 tracking-[0.03em] text-light-surface uppercase whitespace-nowrap sm:text-lg">
+            <span className="truncate font-display text-sm font-extrabold leading-6 tracking-[0.03em] text-light-surface uppercase sm:text-lg">
               Sabra Carrom Portal
             </span>
           </Link>
@@ -78,7 +78,7 @@ export function Navbar() {
         <Link
           href="/"
           onClick={() => setIsMenuOpen(false)}
-          className="flex shrink-0 items-center gap-3 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-surface focus-visible:ring-offset-2 focus-visible:ring-offset-deep-ink"
+          className="flex min-w-0 shrink items-center gap-3 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-surface focus-visible:ring-offset-2 focus-visible:ring-offset-deep-ink"
         >
           <Image
             src="/images/sabra-carrom-logo.png"
@@ -88,7 +88,7 @@ export function Navbar() {
             className="size-9 shrink-0 object-contain"
             priority
           />
-          <span className="font-display text-base font-extrabold leading-6 tracking-[0.03em] text-light-surface uppercase whitespace-nowrap sm:text-lg">
+          <span className="truncate font-display text-sm font-extrabold leading-6 tracking-[0.03em] text-light-surface uppercase sm:text-lg">
             Sabra Carrom Portal
           </span>
         </Link>
@@ -105,30 +105,64 @@ export function Navbar() {
                 href={item.href}
                 aria-current={isActive ? "page" : undefined}
                 className={cn(
-                  "inline-flex shrink-0 flex-col items-start justify-center border-b-[3px] pt-0.5 font-label text-[13px] font-bold leading-5 tracking-[0.04em] text-light-surface uppercase whitespace-nowrap transition-opacity hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-surface focus-visible:ring-offset-2 focus-visible:ring-offset-deep-ink",
-                  isActive ? "border-light-surface" : "border-transparent"
+                  "inline-flex shrink-0 flex-col items-start justify-center border-b-2 py-1 font-label text-sm font-medium leading-5 text-light-surface whitespace-nowrap transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-surface focus-visible:ring-offset-2 focus-visible:ring-offset-deep-ink",
+                  isActive
+                    ? "border-light-surface font-semibold"
+                    : "border-transparent text-light-surface/85"
                 )}
               >
                 {item.label}
               </Link>
             );
           })}
+
+          <Link
+            href="/profile"
+            aria-label="Student profile"
+            aria-current={pathname === "/profile" ? "page" : undefined}
+            title="Student Profile"
+            className={cn(
+              "inline-flex size-9 shrink-0 items-center justify-center rounded-full border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-surface focus-visible:ring-offset-2 focus-visible:ring-offset-deep-ink",
+              pathname === "/profile"
+                ? "border-light-surface bg-light-surface text-deep-ink"
+                : "border-light-surface/30 bg-light-surface/10 text-light-surface hover:bg-light-surface/20"
+            )}
+          >
+            <User className="size-4" aria-hidden="true" />
+          </Link>
         </nav>
 
-        <button
-          type="button"
-          onClick={() => setIsMenuOpen((prev) => !prev)}
-          aria-expanded={isMenuOpen}
-          aria-controls={MOBILE_MENU_ID}
-          aria-label={isMenuOpen ? "Close navigation menu" : "Open navigation menu"}
-          className="inline-flex size-10 shrink-0 items-center justify-center rounded-md text-light-surface transition-opacity hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-surface focus-visible:ring-offset-2 focus-visible:ring-offset-deep-ink md:hidden"
-        >
-          {isMenuOpen ? (
-            <X className="size-6" aria-hidden="true" />
-          ) : (
-            <Menu className="size-6" aria-hidden="true" />
-          )}
-        </button>
+        <div className="flex items-center gap-2 md:hidden">
+          <Link
+            href="/profile"
+            aria-label="Student profile"
+            aria-current={pathname === "/profile" ? "page" : undefined}
+            onClick={() => setIsMenuOpen(false)}
+            className={cn(
+              "inline-flex size-9 shrink-0 items-center justify-center rounded-full border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-surface focus-visible:ring-offset-2 focus-visible:ring-offset-deep-ink",
+              pathname === "/profile"
+                ? "border-light-surface bg-light-surface text-deep-ink"
+                : "border-light-surface/30 bg-light-surface/10 text-light-surface hover:bg-light-surface/20"
+            )}
+          >
+            <User className="size-4" aria-hidden="true" />
+          </Link>
+
+          <button
+            type="button"
+            onClick={() => setIsMenuOpen((prev) => !prev)}
+            aria-expanded={isMenuOpen}
+            aria-controls={MOBILE_MENU_ID}
+            aria-label={isMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+            className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg text-light-surface transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-surface focus-visible:ring-offset-2 focus-visible:ring-offset-deep-ink"
+          >
+            {isMenuOpen ? (
+              <X className="size-5" aria-hidden="true" />
+            ) : (
+              <Menu className="size-5" aria-hidden="true" />
+            )}
+          </button>
+        </div>
       </div>
 
       {isMenuOpen && (

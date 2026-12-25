@@ -488,7 +488,7 @@ export function DetailedScoreboardView() {
           </div>
 
           <div className="w-full overflow-x-auto rounded-[4px] border border-soft-neutral bg-background">
-            <table className="w-full min-w-[680px] border-collapse text-left">
+            <table className="w-full min-w-[600px] border-collapse text-left">
               <thead>
                 <tr className="h-11 bg-gradient-to-b from-brand-blue to-deep-ink">
                   <th

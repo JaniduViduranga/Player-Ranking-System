@@ -64,7 +64,7 @@ export function RankingsView({ rows, errorMessage = null }: RankingsViewProps) {
         <div
           role="tablist"
           aria-label="Squad division"
-          className="inline-flex w-fit overflow-hidden rounded-[6px]"
+          className="inline-flex w-full overflow-hidden rounded-[6px] sm:w-fit"
         >
           {GENDER_TABS.map((tab) => {
             const isSelected = gender === tab.id;
@@ -78,7 +78,7 @@ export function RankingsView({ rows, errorMessage = null }: RankingsViewProps) {
                 aria-controls="rankings-tabpanel"
                 onClick={() => setGender(tab.id)}
                 className={cn(
-                  "cursor-pointer px-4 py-2.5 font-label text-xs font-bold leading-5 tracking-[0.04em] uppercase whitespace-nowrap transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-navy focus-visible:ring-inset sm:px-5 sm:text-[13px]",
+                  "flex-1 cursor-pointer px-4 py-2.5 text-center font-label text-xs font-bold leading-5 tracking-[0.04em] uppercase whitespace-nowrap transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-navy focus-visible:ring-inset sm:flex-initial sm:px-5 sm:text-[13px]",
                   isSelected
                     ? "bg-gradient-to-b from-brand-blue to-deep-ink text-light-surface"
                     : "bg-gradient-to-t from-muted-slate to-soft-neutral text-deep-ink hover:opacity-90"
@@ -156,8 +156,12 @@ export function RankingsView({ rows, errorMessage = null }: RankingsViewProps) {
             </div>
           ) : (
             /* Semantic ranking table */
-            <div className="w-full overflow-x-auto rounded-[4px] border border-soft-neutral bg-background">
-              <table className="w-full min-w-[720px] border-collapse text-left">
+            <div className="flex flex-col gap-1.5">
+              <p className="font-label text-[11px] font-normal text-primary-navy sm:hidden">
+                Swipe horizontally to view all stats
+              </p>
+              <div className="w-full overflow-x-auto rounded-[4px] border border-soft-neutral bg-background">
+                <table className="w-full min-w-[660px] border-collapse text-left">
                 <thead>
                   <tr className="h-11">
                     <SortableHeader
@@ -286,6 +290,7 @@ export function RankingsView({ rows, errorMessage = null }: RankingsViewProps) {
                   ))}
                 </tbody>
               </table>
+              </div>
             </div>
           )}
         </section>

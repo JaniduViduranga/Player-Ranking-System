@@ -668,7 +668,7 @@ export function AdminDashboardView() {
                             <button
                               type="button"
                               onClick={() => handleEditMatch(row)}
-                              className="cursor-pointer font-label text-sm font-normal text-deep-ink hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-navy"
+                              className="cursor-pointer font-label text-sm font-normal text-deep-ink whitespace-nowrap hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-navy"
                             >
                               Edit
                             </button>
@@ -679,7 +679,7 @@ export function AdminDashboardView() {
                             <button
                               type="button"
                               onClick={() => handleDeleteMatch(row)}
-                              className="cursor-pointer font-label text-sm font-normal text-primary-navy hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-navy"
+                              className="cursor-pointer font-label text-sm font-normal text-primary-navy whitespace-nowrap hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-navy"
                             >
                               Delete &amp; Recalculate
                             </button>
@@ -750,7 +750,7 @@ export function AdminDashboardView() {
               {rosterDivisionPlayers.map((player) => (
                 <div
                   key={player.id}
-                  className="flex flex-wrap items-center gap-3 border-b border-soft-neutral py-3.5"
+                  className="flex flex-col gap-3 border-b border-soft-neutral py-3.5 sm:flex-row sm:items-center"
                 >
                   <div className="min-w-0 flex-1">
                     <p className="font-label text-base font-normal leading-6 text-deep-ink">
@@ -761,49 +761,53 @@ export function AdminDashboardView() {
                     </p>
                   </div>
 
-                  <button
-                    type="button"
-                    role="switch"
-                    aria-checked={player.isActive}
-                    aria-label={`Toggle ${player.name} active status`}
-                    onClick={() => handleTogglePlayerActive(player.id)}
-                    className="inline-flex cursor-pointer items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-navy"
-                  >
-                    <span
-                      className={cn(
-                        "relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors",
-                        player.isActive ? "bg-deep-ink" : "bg-muted-slate"
-                      )}
+                  <div className="flex items-center gap-3">
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={player.isActive}
+                      aria-label={`Toggle ${player.name} active status`}
+                      onClick={() => handleTogglePlayerActive(player.id)}
+                      className="inline-flex cursor-pointer items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-navy"
                     >
                       <span
                         className={cn(
-                          "inline-block size-3.5 rounded-full bg-light-surface transition-transform",
-                          player.isActive ? "translate-x-4.5" : "translate-x-1"
+                          "relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors",
+                          player.isActive ? "bg-deep-ink" : "bg-muted-slate"
                         )}
-                      />
-                    </span>
-                    <span className="w-14 text-left font-label text-sm font-normal leading-5 text-deep-ink">
-                      {player.isActive ? "Active" : "Inactive"}
-                    </span>
-                  </button>
+                      >
+                        <span
+                          className={cn(
+                            "inline-block size-3.5 rounded-full bg-light-surface transition-transform",
+                            player.isActive
+                              ? "translate-x-4.5"
+                              : "translate-x-1"
+                          )}
+                        />
+                      </span>
+                      <span className="w-14 text-left font-label text-sm font-normal leading-5 text-deep-ink">
+                        {player.isActive ? "Active" : "Inactive"}
+                      </span>
+                    </button>
 
-                  <button
-                    type="button"
-                    aria-label={`Edit ${player.name}`}
-                    onClick={() => handleEditPlayer(player)}
-                    className="inline-flex size-8 cursor-pointer items-center justify-center rounded-[4px] border border-soft-neutral text-deep-ink transition-colors hover:bg-soft-neutral/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-navy"
-                  >
-                    <Pencil className="size-4" aria-hidden="true" />
-                  </button>
+                    <button
+                      type="button"
+                      aria-label={`Edit ${player.name}`}
+                      onClick={() => handleEditPlayer(player)}
+                      className="inline-flex size-8 cursor-pointer items-center justify-center rounded-[4px] border border-soft-neutral text-deep-ink transition-colors hover:bg-soft-neutral/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-navy"
+                    >
+                      <Pencil className="size-4" aria-hidden="true" />
+                    </button>
 
-                  <button
-                    type="button"
-                    aria-label={`Deactivate ${player.name}`}
-                    onClick={() => handleSoftDeletePlayer(player)}
-                    className="inline-flex size-8 cursor-pointer items-center justify-center rounded-[4px] border border-soft-neutral text-deep-ink transition-colors hover:bg-soft-neutral/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-navy"
-                  >
-                    <Trash2 className="size-4" aria-hidden="true" />
-                  </button>
+                    <button
+                      type="button"
+                      aria-label={`Deactivate ${player.name}`}
+                      onClick={() => handleSoftDeletePlayer(player)}
+                      className="inline-flex size-8 cursor-pointer items-center justify-center rounded-[4px] border border-soft-neutral text-deep-ink transition-colors hover:bg-soft-neutral/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-navy"
+                    >
+                      <Trash2 className="size-4" aria-hidden="true" />
+                    </button>
+                  </div>
                 </div>
               ))}
             </div>
@@ -845,7 +849,7 @@ export function AdminDashboardView() {
 
                 <button
                   type="submit"
-                  className="inline-flex min-h-12 cursor-pointer items-center justify-center rounded-[4px] bg-gradient-to-b from-brand-blue to-deep-ink px-4 py-3 font-label text-sm font-bold leading-5 tracking-[0.04em] text-light-surface uppercase transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-navy"
+                  className="inline-flex min-h-12 w-full cursor-pointer items-center justify-center rounded-[4px] bg-gradient-to-b from-brand-blue to-deep-ink px-4 py-3 font-label text-sm font-bold leading-5 tracking-[0.04em] text-light-surface uppercase transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-navy sm:w-auto"
                 >
                   Add
                 </button>

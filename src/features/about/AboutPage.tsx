@@ -51,22 +51,22 @@ export function AboutPage() {
   return (
     <main className="w-full bg-light-surface text-deep-ink">
       {/* Hero overview with squad photo */}
-      <section className="relative mx-auto w-full max-w-7xl overflow-hidden bg-light-surface">
+      <section className="relative w-full overflow-hidden bg-light-surface">
         <div className="relative min-h-[360px] w-full sm:min-h-[420px] lg:min-h-[460px]">
           <Image
             src="/images/about-squad-photo.png"
             alt="Sabaragamuwa University carrom squad"
             fill
-            sizes="(min-width: 1280px) 1280px, 100vw"
+            sizes="100vw"
             className="object-cover object-top"
             priority
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-gradient-to-b from-transparent from-[17%] to-light-surface"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-b from-transparent from-[10%] via-light-surface/75 via-[48%] to-light-surface sm:from-[17%] sm:via-transparent"
           />
 
-          <div className="relative z-10 flex min-h-[360px] flex-col justify-end px-4 pb-6 pt-48 sm:min-h-[420px] sm:px-6 sm:pb-8 lg:min-h-[460px] lg:px-8">
+          <div className="relative z-10 mx-auto flex min-h-[360px] w-full max-w-7xl flex-col justify-end px-4 pb-6 pt-48 sm:min-h-[420px] sm:px-6 sm:pb-8 lg:min-h-[460px] lg:px-8">
             <div className="flex flex-col gap-3">
               <h1 className="font-display text-2xl font-bold leading-tight tracking-[0.03em] text-primary-navy uppercase sm:text-3xl">
                 One Squad. Two Divisions.
