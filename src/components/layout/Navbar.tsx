@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, User, X } from "lucide-react";
-import { cn } from "cn";
+import { cn } from "@/lib/utils";
 
 interface NavItem {
   label: string;

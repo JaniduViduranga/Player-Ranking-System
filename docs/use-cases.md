@@ -1,14 +1,14 @@
 # Sabra Carrom Portal — Roles, Permissions and Use Cases
 
-Status: **Final (v1)**. Requirement IDs refer to `requirements.md`.
+Status: **Final (v1.1)**. Requirement IDs refer to `requirements.md`.
 
 ## 1. Roles
 
 | Role | Who | Login | Description |
 |---|---|---|---|
 | Public Visitor | Anyone | No | Views public pages and uses the Simple Scoreboard |
-| Registered User (Judge) | Anyone who signed in with Google and completed the profile | Google | Public access, plus the Detailed Scoreboard and their own saved matches |
-| Admin | Captain and Vice-Captain | Google + `role = admin` | Registered User access, plus the Admin portal |
+| Registered User (Judge) | Anyone who signed in with Google and completed the profile | Google (single login page) | Public access, plus the Detailed Scoreboard and their own saved matches |
+| Admin | Captain and Vice-Captain | Google (single login page) + `role = admin` | Registered User access, plus the Admin portal |
 
 Not roles:
 - **Player:** a registered user marked active by an Admin. It decides who appears in the ranking. An Admin can also be a player.
@@ -24,17 +24,19 @@ Admin includes Registered User, which includes Public Visitor.
 | View ranking table and four top lists | ✅ | ✅ | ✅ |
 | Use Simple Scoreboard | ✅ | ✅ | ✅ |
 | View About page | ✅ | ✅ | ✅ |
-| Sign in with Google | ✅ | n/a | n/a |
+| Sign in with Google (single login page for everyone) | ✅ | n/a | n/a |
 | Complete and edit own profile (except Student ID) | ❌ | ✅ | ✅ |
 | Use Detailed Scoreboard | ❌ | ✅ | ✅ |
 | View, resume, delete **own** scoreboard matches | ❌ | ✅ | ✅ |
 | View **others'** scoreboard matches | ❌ | ❌ | ❌ |
 | Access Admin portal | ❌ | ❌ | ✅ |
-| Add, edit, deactivate players | ❌ | ❌ | ✅ |
+| Add (by Student ID lookup), edit, deactivate players | ❌ | ❌ | ✅ |
 | Enter ranking match results | ❌ | ❌ | ✅ |
 | View all past ranking results | ❌ | ❌ | ✅ |
 | Edit or delete ranking results | ❌ | ❌ | ✅ |
 | Change a user's Student ID | ❌ | ❌ | ✅ |
+| Edit Match-day notice (Home page) | ❌ | ❌ | ✅ |
+| Start new season (archive current season) | ❌ | ❌ | ✅ |
 | Edit About content (optional) | ❌ | ❌ | ✅ |
 | Assign the Admin role | ❌ | ❌ | ❌ (System Owner only, in the database) |
 
@@ -73,7 +75,7 @@ Admin includes Registered User, which includes Public Visitor.
 | ID | Use case | FR |
 |---|---|---|
 | UC-19 | Access the Admin portal | 1.2 |
-| UC-20 | Add a player (select a registered user by Student ID) | 2.1 |
+| UC-20 | Add a player (look up registered user by Student ID) | 2.1 |
 | UC-21 | Edit a player | 2.2 |
 | UC-22 | Deactivate a player | 2.3 |
 | UC-23 | Enter a ranking match result for two players | 4.2 |
@@ -81,6 +83,8 @@ Admin includes Registered User, which includes Public Visitor.
 | UC-25 | Edit a saved ranking result | 4.9 |
 | UC-26 | Delete a saved ranking result | 4.9 |
 | UC-27 | Edit About content (optional) | 7.2 |
+| UC-32 | Edit match-day notice | 8.1 |
+| UC-33 | Start new season | 8.2 |
 
 ### System actions (automatic)
 
@@ -122,11 +126,13 @@ Admin includes Registered User, which includes Public Visitor.
 │        ▲                                                                        │
 │        │ inherits                                                               │
 │  Admin ──────────► UC-19 Admin portal                                           │
-│                       ├─► UC-20/21/22 Add / edit / deactivate player            │
+│                       ├─► UC-20/21/22 Add (by Student ID) / edit / deactivate   │
 │                       ├─► UC-23 Enter ranking result ─includes─► UC-28 Match ID │
 │                       ├─► UC-24 View all past results                           │
 │                       ├─► UC-25 Edit result                                     │
 │                       ├─► UC-26 Delete result                                   │
+│                       ├─► UC-32 Edit match-day notice                           │
+│                       ├─► UC-33 Start new season                                │
 │                       └─► UC-27 Edit About (optional)                           │
 │                                                                                 │
 │  UC-23, UC-25, UC-26 ──includes──► UC-31 Recalculate rankings                   │
@@ -186,3 +192,20 @@ Admin includes Registered User, which includes Public Visitor.
 - **Main flow:** The user refreshes the page. The system reloads names, scores, round and setup from browser storage and recalculates the remaining time from the stored end time. The user continues the match.
 - **Alternative flow:** Stored data is missing or corrupted, so the system starts a new empty scoreboard.
 - **Postcondition:** No data was sent to the server.
+
+### UC-32: Edit match-day notice
+
+- **Actor:** Admin
+- **Precondition:** Signed in with Google and `profiles.role = 'admin'`.
+- **Main flow:** The Admin opens the Match-Day Notice editor in the Admin portal, updates the next ranking session date/time, venue, and optional target tournament date, and submits. The system saves the single `match_day_notice` row.
+- **Alternative flow:** Required fields are invalid, so the system shows an error and leaves the existing notice unchanged.
+- **Postcondition:** The updated notice and tournament countdown appear on the Home page.
+
+### UC-33: Start new season
+
+- **Actor:** Admin
+- **Precondition:** Signed in with Google and `profiles.role = 'admin'`.
+- **Main flow:** The Admin enters a new season name, clicks Start New Season, and confirms the action. The system calls `start_new_season(name)`, marking the previous season closed (`is_current = false`, `ended_at = now()`) and opening the new current season.
+- **Alternative flow A:** The Admin cancels confirmation or leaves the season name blank, so nothing changes.
+- **Alternative flow B:** The user is not an Admin, so the database rejects the call.
+- **Postcondition:** Previous season matches remain archived (nothing is deleted), and public rankings show only the new current season.

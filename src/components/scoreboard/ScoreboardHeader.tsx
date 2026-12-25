@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { cn } from "cn";
+import { cn } from "@/lib/utils";
 
 export type ScoreboardMode = "simple" | "detailed";
 

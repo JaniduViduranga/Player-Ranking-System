@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { Pencil, Search, Trash2 } from "lucide-react";
-import { cn } from "cn";
+import { cn } from "@/lib/utils";
 import {
   INITIAL_AUDIT_MATCHES,
   INITIAL_MATCH_DAY_NOTICE,

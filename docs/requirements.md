@@ -1,14 +1,14 @@
 # Sabra Carrom Portal — Requirements
 
-Status: **Final (v1)**. Any change must be made here first, then in `AGENTS.md`, then in code.
+Status: **Final (v1.1)**. Any change must be made here first, then in `AGENTS.md`, then in code.
 
 ## 1. Project overview
 
 A web portal for the Sabaragamuwa University carrom team.
 
-- Shows the team's player rankings (boys and girls separately).
+- Shows the team's player rankings (boys and girls separately, for the current season).
 - Provides two scoreboards for judging matches under ICF rules: Simple (no login, nothing saved) and Detailed (login required, saved per user).
-- Gives the Admins (Captain and Vice-Captain) a portal to manage players and enter weekly ranking match results.
+- Gives the Admins (Captain and Vice-Captain) a portal to manage players, enter weekly ranking match results, edit the Home match-day notice, and start a new season.
 - Shows general team information on a Home and an About page.
 
 ## 2. Users
@@ -26,33 +26,33 @@ Player is not a role. A player is a registered user that an Admin has marked act
 ### FR-1: User and access management
 
 - FR-1.1 Public users can view the home page and the ranking table, use the Simple Scoreboard, and view the About page without login.
-- FR-1.2 Only Admins can access the Admin portal.
-- FR-1.3 Users can register and log in with a Google account. Before using any logged-in feature, they must enter their University Student ID, Name, Gender and Batch.
+- FR-1.2 There is one **"Sign in with Google"** page (`/login`) for everyone (Public Visitors, Registered Users, and Admins). No email/password login exists anywhere. Only Admins (`profiles.role = 'admin'`) can access the Admin portal.
+- FR-1.3 Users can register and log in with a Google account on the single login page. Before using any logged-in feature, they must complete their profile by entering University Student ID, Name, Gender, and Batch.
 - FR-1.4 The Student ID is unique and cannot be edited by the user.
 - FR-1.5 Users can edit their other profile details (Name, Gender, Batch).
 - FR-1.6 Only logged-in users can use the Detailed Scoreboard.
-- FR-1.7 The Admin role is assigned manually by the system owner, never by self-registration.
+- FR-1.7 The Admin role is assigned manually by the system owner in the database, never by self-registration.
 
 ### FR-2: Player management
 
-- FR-2.1 An Admin can add a player through the Admin portal by selecting a registered user by University Student ID. A player must be a registered user.
-- FR-2.2 An Admin can edit a player.
+- FR-2.1 An Admin adds a player through the Admin portal strictly by looking up an existing registered user by University Student ID (never by typing a free-text player name).
+- FR-2.2 An Admin can edit a player's active status.
 - FR-2.3 An Admin can deactivate a player. Deactivated players leave the ranking table, but their past results are kept.
 
 ### FR-3: Home page
 
-- FR-3.1 Show the public details of the website.
+- FR-3.1 Show the public details of the website, including the **Match-day notice** (next ranking session date/time, venue, and tournament countdown date).
 - FR-3.2 Provide quick-access buttons to the Ranking page and the Scoreboard page.
 
 ### FR-4: Ranking
 
-- FR-4.1 The system maintains separate rankings for boys and girls.
-- FR-4.2 An Admin enters a ranking match result through the Admin portal by choosing two players (by Student ID) of the same gender and entering both scores under ICF scoring. One match adds results for both players.
+- FR-4.1 The system maintains separate rankings for boys and girls, showing the **current season** only.
+- FR-4.2 An Admin enters a ranking match result through the Admin portal by choosing two active players (by Student ID) of the same gender and entering both scores under ICF scoring. One match adds results for both players in the current season.
 - FR-4.3 The Match ID (`RM-0001` format) is generated automatically.
 - FR-4.4 Points are calculated automatically from each result: Win 3, Draw 2, Loss 1.
 - FR-4.5 The system updates the rankings automatically after every result is added, edited or deleted.
 - FR-4.6 Players are ranked by points. Players with equal points are ranked by score difference (points scored minus points conceded). Players equal on both share the same rank.
-- FR-4.7 The ranking table shows Rank, Player Name, Matches (MP), Wins (W), Draws (D), Losses (L), Win %, Score Difference and Points.
+- FR-4.7 The ranking table shows Rank, Player Name, Matches (MP), Wins (W), Draws (D), Losses (L), Win %, Score Difference and Points. The **Rank** column always shows the database rank (points, then score difference), whatever sort is active.
 - FR-4.8 Users can switch between four top lists: by points (default), by match count, by wins, and by win %. The win % list includes only players with at least 3 matches.
 - FR-4.9 An Admin can view all past ranking results and edit or delete any of them.
 - FR-4.10 Missed weekly matches are not considered. No penalty or special rule applies.
@@ -82,15 +82,22 @@ Player is not a role. A player is a registered user that an Admin has marked act
 - FR-7.1 Display team details (history, members, achievements, contact).
 - FR-7.2 *(Optional)* An Admin can edit the About content.
 
+### FR-8: Admin match-day notice & season management
+
+- FR-8.1 An Admin can edit the **Match-day notice** (next ranking session date/time, venue, and target tournament date), which is displayed publicly on the Home page.
+- FR-8.2 An Admin can **Start new season** by providing a new season name. This closes and archives the current season and starts a fresh current season. Nothing is deleted, and public rankings show the current season only.
+
 ## 4. Business rules summary
 
 | Rule | Value |
 |---|---|
+| Login | Single "Sign in with Google" page for everyone; Admins identified by `profiles.role = 'admin'` |
 | Win / Draw / Loss points | 3 / 2 / 1 |
-| Rank order | Points (high first), then score difference (high first) |
+| Rank order | Points (high first), then score difference (high first); Rank column always displays DB rank regardless of active sort |
 | Win % | Wins ÷ Matches × 100 |
 | Win % list minimum | 3 matches |
 | Gender | Boys and girls ranked and matched separately |
+| Seasons | Rankings show current season only; starting a new season archives previous matches without deleting them |
 | Missed matches | Ignored |
 | Ranking Match ID | `RM-0001`, generated by the database |
 | Scoreboard Match ID | `SB-0001`, generated by the database |
@@ -108,7 +115,7 @@ Player is not a role. A player is a registered user that an Admin has marked act
 
 ## 6. Assumptions
 
-1. Admins sign in with Google like everyone else. Their role comes from the `role` field.
+1. Everyone (including Admins) signs in with Google on the same login page. Admin access comes from `profiles.role = 'admin'`. There is no email/password login.
 2. Detailed Scoreboard player names are free text, not linked to team players.
 3. The Simple Scoreboard stores its match in the browser only (same browser and device).
 4. Ranking matches are singles (two players).

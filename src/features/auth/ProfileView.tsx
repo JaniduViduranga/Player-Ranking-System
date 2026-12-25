@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Lock, Trash2, UserCheck } from "lucide-react";
-import { cn } from "cn";
+import { cn } from "@/lib/utils";
 
 type StudentGender = "boys" | "girls";
 

@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { ArrowUpDown } from "lucide-react";
-import { cn } from "cn";
+import { cn } from "@/lib/utils";
 import { getMockTopList } from "./mock-rankings";
 import type { Gender, PlayerRankingRow, SortKey } from "./types";
 
