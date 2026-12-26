@@ -128,9 +128,14 @@ export function AboutPage() {
                 <p className="font-label text-[11px] font-bold leading-4 text-muted-slate uppercase">
                   Official WhatsApp Group
                 </p>
-                <p className="font-label text-sm font-normal leading-6 text-light-surface sm:text-[15px]">
-                  [https://chat.whatsapp.com/FBGeUXWXsdZ1hBf46j6fBM?s=sw&p=a&iam=2]
-                </p>
+                <a
+                  href="https://chat.whatsapp.com/FBGeUXWXsdZ1hBf46j6fBM?s=sw&p=a&iam=2"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-label text-sm font-normal leading-6 text-light-surface sm:text-[15px] cursor-pointer hover:underline"
+                >
+                  Carrom SUSL 2026/2027
+                </a>
               </div>
 
               <div className="flex flex-col gap-1.5 border-b border-muted-slate pb-3.5">
