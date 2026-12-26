@@ -51,38 +51,37 @@ export function AboutPage() {
   return (
     <main className="w-full bg-light-surface text-deep-ink">
       {/* Hero overview with squad photo */}
-      <section className="relative w-full overflow-hidden bg-light-surface">
-        <div className="relative min-h-[360px] w-full sm:min-h-[420px] lg:min-h-[460px]">
-          <Image
-            src="/images/about-squad-photo.png"
-            alt="Sabaragamuwa University carrom squad"
-            fill
-            sizes="100vw"
-            className="object-cover object-top"
-            priority
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-gradient-to-b from-transparent from-[10%] via-light-surface/75 via-[48%] to-light-surface sm:from-[17%] sm:via-transparent"
-          />
+      <section className="w-full bg-light-surface">
+        <div className="mx-auto grid w-full max-w-7xl grid-cols-1 items-start gap-6 px-4 sm:px-6 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.4fr)] lg:gap-8 lg:px-8">
+          <div className="flex flex-col gap-3 pt-6 lg:py-10">
+            <h1 className="font-display text-2xl font-bold leading-tight tracking-[0.03em] text-primary-navy uppercase sm:text-3xl">
+              One Squad.
+              <br />
+              Two Divisions.
+            </h1>
+            <p className="font-label text-sm font-normal leading-6 text-deep-ink sm:text-[15px]">
+              The Men&apos;s and Women&apos;s university carrom teams share a
+              commitment to disciplined practice, fair competition and
+              representing the university at the Inter-University Games.
+            </p>
+            <p className="font-label text-sm font-normal leading-6 text-deep-ink sm:text-[15px]">
+              Our training culture centres on precision, consistency and respect
+              across the board. Focused practice and ranking matches help players
+              develop their technique, learn from each other and prepare for
+              competition.
+            </p>
+          </div>
 
-          <div className="relative z-10 mx-auto flex min-h-[360px] w-full max-w-7xl flex-col justify-end px-4 pb-6 pt-48 sm:min-h-[420px] sm:px-6 sm:pb-8 lg:min-h-[460px] lg:px-8">
-            <div className="flex flex-col gap-3">
-              <h1 className="font-display text-2xl font-bold leading-tight tracking-[0.03em] text-primary-navy uppercase sm:text-3xl">
-                One Squad. Two Divisions.
-              </h1>
-              <p className="font-label text-sm font-normal leading-6 text-deep-ink sm:text-[15px]">
-                The Men&apos;s and Women&apos;s university carrom teams share a
-                commitment to disciplined practice, fair competition and
-                representing the university at the Inter-University Games.
-              </p>
-              <p className="font-label text-sm font-normal leading-6 text-deep-ink sm:text-[15px]">
-                Our training culture centres on precision, consistency and
-                respect across the board. Focused practice and ranking matches
-                help players develop their technique, learn from each other and
-                prepare for competition.
-              </p>
-            </div>
+          <div className="w-full">
+            <Image
+              src="/images/about-squad-photo.png"
+              alt="Sabaragamuwa University carrom squad"
+              width={1920}
+              height={860}
+              sizes="(min-width: 1024px) 60vw, 100vw"
+              className="block h-auto w-full object-contain"
+              priority
+            />
           </div>
         </div>
       </section>
@@ -130,7 +129,7 @@ export function AboutPage() {
                   Official WhatsApp Group
                 </p>
                 <p className="font-label text-sm font-normal leading-6 text-light-surface sm:text-[15px]">
-                  [Official squad email to be provided]
+                  [https://chat.whatsapp.com/FBGeUXWXsdZ1hBf46j6fBM?s=sw&p=a&iam=2]
                 </p>
               </div>
 
@@ -140,7 +139,7 @@ export function AboutPage() {
                 </p>
                 <div className="font-label text-sm font-normal leading-6 text-light-surface sm:text-[15px]">
                   <p>Carrom Room</p>
-                  <p>[Practice desk contact to be provided]</p>
+                  <p>[Faculty of Technology]</p>
                 </div>
               </div>
             </div>
